@@ -1,0 +1,118 @@
+/* CreateNewAccount.css */
+
+.au-bg {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fad5cf 0%, #fff 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15px;
+}
+
+.au-card {
+  background: #fff;
+  width: 100%;
+  max-width: 480px;
+  border-radius: 12px;
+  box-shadow: 0 1px 8px 0 rgba(150, 100, 50, 0.10);
+  padding: 2rem 2.5rem 1.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.au-tabs {
+  display: flex;
+  justify-content: flex-start;
+  border-bottom: 2px solid #f96c0f;
+  margin-bottom: 2rem;
+}
+
+.au-tabs span,
+.au-tabs .au-active {
+  font-weight: 600;
+  font-size: 1.06rem;
+  padding: 0.7rem 1.5rem 0.8rem 1.5rem;
+  cursor: pointer;
+}
+
+.au-tabs .au-active {
+  color: #692483;
+  border-bottom: 2.5px solid #f96c0f;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.75rem;
+}
+
+.form-row > label {
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+  color: #333;
+}
+
+.form-row > input,
+.form-row > textarea,
+.form-row > select {
+  padding: 0.7rem;
+  border-radius: 5px;
+  border: 1px solid #e5e5e5;
+  font-size: 1rem;
+}
+
+select {
+  background: #fafafa;
+}
+
+.au-btn {
+  background: #f96c0f;
+  color: #fff;
+  font-weight: 600;
+  padding: 0.9rem 0;
+  border: none;
+  border-radius: 5px;
+  margin-top: 1.4rem;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.2s;
+}
+
+.au-btn:active,
+.au-btn:focus {
+  background: #d45c0c;
+}
+
+.au-error {
+  color: #c22727;
+  font-size: 0.995em;
+  margin-top: -0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+  .au-card {
+    padding: 1.5rem 1.25rem 1rem 1.25rem;
+  }
+
+  label {
+    font-size: 0.95rem;
+  }
+
+  input,
+  select,
+  button {
+    font-size: 0.95rem;
+  }
+
+  .au-btn {
+    padding: 0.75rem 0;
+  }
+}

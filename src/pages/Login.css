@@ -1,0 +1,252 @@
+/* Responsive container and card styling */
+.au-bg {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fad5cf 0%, #fff 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.au-card {
+  background: #fff;
+  width: 410px;
+  border-radius: 12px;
+  box-shadow: 0 1px 8px 0 rgba(150, 100, 50, 0.10);
+  padding: 2rem 2.5rem 1.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: width 0.3s ease, padding 0.3s ease;
+}
+
+.au-tabs {
+  display: flex;
+  justify-content: flex-start;
+  border-bottom: 2px solid #f96c0f;
+  margin-bottom: 2rem;
+}
+
+.au-tabs span {
+  font-weight: 600;
+  font-size: 1.06rem;
+  padding: 0.7rem 1.5rem 0.8rem 1.5rem;
+  cursor: pointer;
+  color: #888;
+  transition: color 0.2s;
+}
+
+.au-tabs .au-active {
+  color: #f96c0f;
+  border-bottom: 2.5px solid #f96c0f;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-size: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 0.1rem;
+  color: #333;
+}
+
+input,
+select,
+button {
+  margin-bottom: 0.7rem;
+  padding: 0.7rem;
+  border-radius: 5px;
+  border: 1px solid #e5e5e5;
+}
+
+select {
+  background: #fafafa;
+}
+
+.au-btn {
+  background: #f96c0f;
+  color: #fff;
+  font-weight: 600;
+  padding: 0.9rem 0;
+  border: none;
+  border-radius: 5px;
+  margin-top: 1.4rem;
+  margin-bottom: 0.7rem;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.2s;
+}
+
+.au-btn:active,
+.au-btn:focus {
+  background: #d45c0c;
+}
+
+.au-links {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.97rem;
+  gap: 1rem;
+}
+
+.au-links a {
+  color: #692483;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.au-important {
+  background: #f3f3f6;
+  border-radius: 6px;
+  font-size: 0.96rem;
+  margin-top: 1.5rem;
+  padding: 1rem;
+}
+
+.au-link {
+  color: #f96c0f;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.au-steps {
+  display: flex;
+  gap: 1.1rem;
+  margin: 1.2rem 0 1.7rem 0;
+}
+
+.au-step {
+  width: 32px;
+  height: 32px;
+  text-align: center;
+  border-radius: 50%;
+  background: #ece3f1;
+  color: #692483;
+  font-weight: 600;
+  line-height: 32px;
+  font-size: 1.03rem;
+  border: 2px solid #ece3f1;
+}
+
+.au-step-active {
+  background: #692483;
+  color: #fff;
+  border: 2px solid #692483;
+}
+
+.au-captcha-row {
+  display: flex;
+  align-items: center;
+}
+
+.au-captcha-img {
+  background: #eee;
+  font-family: monospace;
+  text-align: center;
+  margin-left: 1rem;
+  padding: 0.5rem 1rem;
+  letter-spacing: 0.16em;
+  font-size: 1.2rem;
+  border-radius: 5px;
+}
+
+.au-captcha-refresh {
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  padding-left: 0.4rem;
+  cursor: pointer;
+  color: #f96c0f;
+}
+
+.au-radio-group {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+}
+
+.au-radio-group label {
+  cursor: pointer;
+}
+
+
+/* RESPONSIVE STYLES */
+@media (max-width: 950px) {
+  .au-card {
+    width: 80vw;
+    padding: 1.5rem 3vw;
+    min-width: 320px;
+  }
+}
+
+@media (max-width: 650px) {
+  .au-bg {
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 100vh;
+  }
+
+  .au-card {
+    width: 98vw;
+    min-width: 0;
+    padding: 1.4rem 2vw 1rem 2vw;
+    border-radius: 0;
+    box-shadow: none;
+    margin-top: 3vw;
+  }
+
+  .au-tabs span {
+    font-size: 1rem;
+    padding: 0.6rem 0.6rem 0.7rem 0.6rem;
+  }
+
+  .au-important {
+    font-size: 0.97rem;
+    padding: 0.8rem;
+  }
+
+  label,
+  input,
+  select,
+  button {
+    font-size: 0.97rem;
+  }
+
+  .au-step,
+  .au-step-active {
+    width: 26px;
+    height: 26px;
+    font-size: 0.99rem;
+    line-height: 26px;
+  }
+}
+
+@media (max-width: 430px) {
+  .au-card {
+    width: 100vw;
+    padding: 1rem 0.6rem 0.6rem 0.6rem;
+    border-radius: 0;
+    margin-top: 0;
+  }
+
+  .au-tabs {
+    margin-bottom: 1.1rem;
+  }
+
+  .au-links {
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 1rem;
+  }
+
+  .au-captcha-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}

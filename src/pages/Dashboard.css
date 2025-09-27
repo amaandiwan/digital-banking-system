@@ -1,0 +1,371 @@
+:root {
+  --main-bg: linear-gradient(180deg, #fff 20%,#fad5cf 60%);
+  --card-bg: #fff;
+  --purple: #7453D0;
+  --gray: #6a7282;
+  --border-radius: 24px;
+  --shadow: 0 2px 18px 0 rgba(110,96,255,.10);
+}
+
+body {
+  background: var(--main-bg);
+}
+
+.dashboard-narrow {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-sizing: border-box;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.header-row h2 {
+  font-size: 2rem;
+  color: var(--gray);
+}
+.welcome-msg {
+  color: #888;
+  font-size: 1.08rem;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.search-bar {
+  background: #f4f6fc;
+  border-radius: 22px;
+  padding: 9px 22px;
+  border: none;
+  font-size: 1rem;
+}
+.profile-pic {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #ece9fc;
+}
+
+.dashboard-toprow {
+  display: flex;
+  gap: 32px;
+}
+.current-balance-card {
+  background: var(--card-bg);
+  padding: 28px;
+  border-radius: var(--border-radius);
+  position: relative;
+  flex: 1;
+  min-width: 300px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+.cbg-gradient {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg,#9b59b6 0%,#7453D0 100%);
+  opacity: 0.24;
+  z-index: 1;
+}
+.card-details {
+  position: relative;
+  z-index: 2;
+}
+.cbg-title {
+  color: var(--purple);
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+.cbg-amount {
+  font-size: 2.1rem;
+  font-weight: bold;
+  margin: 6px 0 2px 0;
+  color: var(--purple);
+}
+.cbg-cardinfo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 8px;
+  margin-bottom: 2px;
+}
+.cbg-cardlogo {
+  width: 36px;
+}
+.cbg-date {
+  color: #777;
+  margin-top: 8px;
+  font-size: 1rem;
+}
+
+.cashback-offer-card {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  padding: 32px 32px 32px 190px;
+  position: relative;
+  flex: 2;
+  min-width: 378px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.cashback-img {
+  position: absolute;
+  left: 32px;
+  top: 40px;
+  width: 158px;
+  height: 138px;
+  border-radius: 36px;
+  overflow: hidden;
+  background: #f6f5fd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cashback-img img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.cashback-title {
+  font-size: 1.6rem;
+  color: #231b58;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+.cashback-desc {
+  font-size: 1.08rem;
+  color: #575978;
+  margin-bottom: 16px;
+}
+.active-btn {
+  background: var(--purple);
+  color: #fff;
+  border: none;
+  border-radius: 18px;
+  padding: 10px 24px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+.dashboard-mainrow {
+  display: flex;
+  gap: 32px;
+}
+.transactions-card,
+.transfer-card,
+.conversion-card {
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.widget-title {
+  font-weight: bold;
+  font-size: 1.08rem;
+  margin-bottom: 14px;
+  color: #34276d;
+}
+.widget-listitem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+  font-size: 1.04rem;
+  color: #515177;
+}
+.txn-arrow {
+  font-size: 1.2rem;
+}
+.txn-arrow.debit,
+.txn-amount.debit {
+  color: #d93c3c; font-weight: bold;
+}
+.txn-arrow.credit,
+.txn-amount.credit {
+  color: #50b851; font-weight: bold;
+}
+.txn-merchant {
+  min-width: 110px;
+  font-weight: 600;
+}
+.txn-date {
+  font-size: 0.98rem;
+  color: #a4a4a4;
+  margin-left: 8px;
+}
+
+.transfer-card form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cardnum-input {
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-size: 1rem;
+  margin-right: 8px;
+  background: #f7f7fa;
+  min-width: 220px;
+}
+.widget-listitem .cbg-cardlogo,
+.transfer-card .cbg-cardlogo,
+.quick-transfer-card .cbg-cardlogo {
+  width: 30px;
+  margin-left: 6px;
+}
+.circle-btn {
+  background: var(--purple);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 34px; height: 34px;
+  font-size: 1.55rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.transfer-card-meta {
+  font-size: 0.97rem;
+  color: #957bcb;
+}
+
+.conversion-fields {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+.conversion-fields select,
+.conversion-fields input {
+  border-radius: 12px;
+  border: 1px solid #ebebeb;
+  padding: 7px 14px;
+  min-width: 56px;
+  font-size: 1rem;
+  background: #f8f7ff;
+}
+.conv-arrow {
+  font-size: 1.4rem;
+  margin: 0 8px;
+}
+.conversion-rate {
+  color: #a8a4a4;
+  font-size: 0.93rem;
+}
+
+.quick-transfer-card {
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  margin-top: 32px;
+  min-width: 300px;
+  width: 100%;
+}
+.quick-contacts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.qcontact-pic {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #efeefc;
+  border: 2px solid #f4f6fc;
+}
+.qcontact-add {
+  width: 34px; height: 34px;
+  border-radius: 50%; background: #f6f9fd;
+  border: 2px dashed #d4c8f8;
+  font-size: 1.8rem; color: var(--purple);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+
+.quick-transfer-card form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.quick-transfer-btns {
+  display: flex;
+  gap: 14px;
+  margin-top: 5px;
+}
+.sendmoney-btn {
+  background: var(--purple);
+  color: #fff;
+  border: none;
+  border-radius: 18px;
+  padding: 10px 24px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.draft-btn {
+  background: #ece9fc;
+  color: var(--purple);
+  border: none;
+  border-radius: 18px;
+  padding: 10px 24px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+@media (max-width:950px) {
+  .dashboard-toprow,
+  .dashboard-mainrow {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .cashback-offer-card {
+    padding-left: 32px;
+  }
+}
+@media (max-width:768px) {
+  .dashboard-narrow {
+    padding: 12px 4px;
+    gap: 13px;
+  }
+  .dashboard-toprow,
+  .dashboard-mainrow {
+    flex-direction: column;
+    gap: 13px;
+  }
+  .quick-transfer-card {
+    padding: 14px;
+    margin-top: 15px;
+  }
+  .cashback-offer-card {
+    padding: 22px 14px 22px 22px;
+  }
+}
