@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveAs } from "file-saver";
 import "./Dashboard.css";
@@ -14,7 +14,7 @@ const marketRatesToday = {
 };
 
 export default function Dashboard() {
-  const navigate = useNavigate();
+  useNavigate();
 
   const [balance] = useState({ amount: "5750.20" });
   const [transactions] = useState([
@@ -57,9 +57,27 @@ export default function Dashboard() {
     }
   }, [activeOverlay, transferStep]);
 
+  const filterTransactions = useCallback((months, from, to) => {
+    let filtered = [...transactions];
+    const now = new Date();
+    if (from && to) {
+      const fromD = new Date(from);
+      const toD = new Date(to);
+      filtered = filtered.filter((t) => {
+        const tDate = new Date(t.date);
+        return tDate >= fromD && tDate <= toD;
+      });
+    } else if (months) {
+      const pastDate = new Date();
+      pastDate.setMonth(now.getMonth() - parseInt(months));
+      filtered = filtered.filter((t) => new Date(t.date) >= pastDate);
+    }
+    setFilteredTransactions(filtered);
+  }, [transactions]);
+
   useEffect(() => {
     filterTransactions(selectedMonths, fromDate, toDate);
-  }, [selectedMonths, fromDate, toDate]);
+  }, [selectedMonths, fromDate, toDate, filterTransactions]);
 
   const validateAccountNumber = (num) => /^\d{12}$/.test(num);
   const validateAlphabets = (text) => /^[a-zA-Z\s]+$/.test(text);
@@ -98,23 +116,7 @@ export default function Dashboard() {
     }
   };
 
-  const filterTransactions = (months, from, to) => {
-    let filtered = [...transactions];
-    const now = new Date();
-    if (from && to) {
-      const fromD = new Date(from);
-      const toD = new Date(to);
-      filtered = filtered.filter((t) => {
-        const tDate = new Date(t.date);
-        return tDate >= fromD && tDate <= toD;
-      });
-    } else if (months) {
-      const pastDate = new Date();
-      pastDate.setMonth(now.getMonth() - parseInt(months));
-      filtered = filtered.filter((t) => new Date(t.date) >= pastDate);
-    }
-    setFilteredTransactions(filtered);
-  };
+
 
   const downloadCSV = () => {
     if (!filteredTransactions.length) {
