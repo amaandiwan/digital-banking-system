@@ -52,6 +52,7 @@ body {
   object-fit: cover;
   border-radius: 50%;
   background: #ece9fc;
+  cursor: pointer;
 }
 
 .dashboard-toprow {
@@ -93,15 +94,15 @@ body {
   margin: 6px 0 2px 0;
   color: var(--purple);
 }
-.cbg-cardinfo {
+.cbg-accountnum {
   display: flex;
   align-items: center;
   gap: 11px;
   margin-top: 8px;
   margin-bottom: 2px;
 }
-.cbg-cardlogo {
-  width: 36px;
+.cbg-tranferlogo {
+  width: 100px;
 }
 .cbg-date {
   color: #777;
