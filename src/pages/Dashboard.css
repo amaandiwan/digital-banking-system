@@ -370,3 +370,134 @@ body {
     padding: 22px 14px 22px 22px;
   }
 }
+
+/* Ensure .dashboard-toprow and .dashboard-mainrow fill width and flex layout */
+.dashboard-toprow,
+.dashboard-mainrow {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap; /* Wrap cards on smaller screens */
+  justify-content: space-between;
+}
+
+/* Each card takes full width on small screens and shares row on wider */
+.current-balance-card,
+.transactions-card,
+.transfer-card,
+.conversion-card {
+  flex: 1 1 300px; /* grow, shrink, basis for responsiveness */
+  max-width: 100%;
+  min-width: 280px;
+  box-sizing: border-box;
+}
+
+/* Transactions list replaces old ul/li with divs, styled as grid */
+.txn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.widget-listitem {
+  display: grid;
+  grid-template-columns: 25px 1.5fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.04rem;
+  color: #515177;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.widget-listitem:hover,
+.widget-listitem:focus-visible {
+  background-color: #f0eaff;
+  outline: none;
+}
+
+.transaction-overlay .transaction-table {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-collapse: separate;
+  gap: 10px;
+}
+
+.transaction-row {
+  display: contents;
+}
+
+.transaction-cell {
+  padding: 6px 8px;
+  border-bottom: 1px solid #ddd;
+  font-size: 0.95rem;
+}
+
+.transaction-row.header .transaction-cell {
+  font-weight: 700;
+  color: #34276d;
+  border-bottom: 2px solid var(--purple);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* Responsive Overlays */
+.overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.overlay-content {
+  background: var(--card-bg);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  position: relative;
+}
+
+/* Close button */
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--purple);
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 768px) {
+  .dashboard-toprow,
+  .dashboard-mainrow {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .current-balance-card,
+  .transactions-card,
+  .transfer-card,
+  .conversion-card {
+    min-width: 100%;
+    max-width: 100%;
+  }
+
+  .widget-listitem {
+    grid-template-columns: 20px 2fr 1.5fr 1.5fr;
+    font-size: 0.95rem;
+  }
+}
+
