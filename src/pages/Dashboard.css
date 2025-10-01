@@ -500,4 +500,13 @@ body {
     font-size: 0.95rem;
   }
 }
-
+.customer-detail-card {
+  background: #EBE0FF;
+  border-radius: 24px;
+  padding: 28px;
+  min-width: 300px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
