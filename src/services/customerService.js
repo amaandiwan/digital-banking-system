@@ -195,3 +195,62 @@ export const createCustomer = async (customerData) => {
         }
     }
 };
+
+/**
+ * Update customer by ID
+ * @param {string} customerId - The customer ID
+ * @param {Object} customerData - Complete customer data object
+ * @returns {Promise} Updated customer data or error
+ */
+export const updateCustomer = async (customerId, customerData) => {
+    const url = `${CUSTOMER_API_URL}/customer/${customerId}`;
+    const method = 'PUT';
+    const headers = { 
+        'Content-Type': 'application/json'
+    };
+    const startTime = Date.now();
+
+    // Log request
+    logRequest(method, url, headers, customerData);
+
+    try {
+        const response = await axios.put(url, customerData, { 
+            headers,
+            withCredentials: true
+        });
+        const duration = Date.now() - startTime;
+        
+        // Log successful response
+        logResponse(method, url, response.status, response.data, duration);
+        
+        if (response.status >= 200 && response.status < 300) {
+            return response.data;
+        } else {
+            throw new Error('Failed to update customer');
+        }
+    } catch (error) {
+        const duration = Date.now() - startTime;
+        
+        // Log error
+        logError(method, url, error, duration);
+
+        if (error.response) {
+            const status = error.response.status;
+            const message = error.response.data?.message || error.response.data?.error;
+            
+            if (status === 404) {
+                throw new Error('Customer not found');
+            } else if (status === 400) {
+                throw new Error(message || 'Invalid customer data');
+            } else if (status === 500) {
+                throw new Error(message || 'Server error. Please try again later');
+            } else {
+                throw new Error(message || 'Failed to update customer');
+            }
+        } else if (error.request) {
+            throw new Error('Network error. Please check your connection and ensure customer service is running on port 8081.');
+        } else {
+            throw new Error('Failed to update customer');
+        }
+    }
+};
