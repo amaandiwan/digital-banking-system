@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { saveAs } from "file-saver";
 import "./Dashboard.css";
 import profileIcon from "../images/profile-icon.png";
@@ -12,21 +13,25 @@ const marketRatesToday = {
 };
 
 export default function Dashboard() {
-  const [balance] = useState({ amount: "5750.20" });
+  const navigate = useNavigate();
+
+  // Get data from localStorage
+  const [customerName, setCustomerName] = useState("");
+  const [balance, setBalance] = useState({ amount: "0.00" });
+  const [accountInfo, setAccountInfo] = useState({
+    accountNumber: "",
+    customerId: "",
+    panCard: "",
+    aadharCard: "",
+    bankBranch: "",
+    ifscCode: "",
+  });
+
   const [transactions] = useState([
     { id: 1, accountNumber: "123456789012", accountName: "John Doe", amount: -5.3, date: "2025-07-12T09:34:00" },
     { id: 2, accountNumber: "987654321098", accountName: "Jane Smith", amount: 135, date: "2025-05-11T21:34:00" },
     { id: 3, accountNumber: "123450987654", accountName: "Alice Johnson", amount: 250, date: "2025-04-11T18:08:00" },
   ]);
-
-  const accountInfo = {
-    accountNumber: "1234 5678 9012",
-    customerId: "CUST239184",
-    panCard: "ABCDE1234F",         // Replace this
-    aadharCard: "1234 5678 9012", // Replace this
-    bankBranch: "Downtown Branch", // New
-    ifscCode: "ABCD0123456",       // New
-  };
 
   const [activeOverlay, setActiveOverlay] = useState(null);
 
@@ -39,8 +44,8 @@ export default function Dashboard() {
   const [otpError, setOtpError] = useState("");
   const activeButtonRef = useRef(null);
 
-  // Transaction filter states updated for radio and dropdown
-  const [filterType, setFilterType] = useState("predefined"); // "predefined" or "custom"
+  // Transaction filter states
+  const [filterType, setFilterType] = useState("predefined");
   const [predefinedDuration, setPredefinedDuration] = useState("last3");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -55,12 +60,59 @@ export default function Dashboard() {
     mobile: "",
     email: "",
     address: "",
-    aadharCard: accountInfo.aadharCard,
-    panCard: accountInfo.panCard,
+    aadharCard: "",
+    panCard: "",
   });
 
   const [profileErrors, setProfileErrors] = useState({});
   const profileActiveButtonRef = useRef(null);
+
+  // Load data from localStorage on component mount
+  useEffect(() => {
+    console.log("📦 Loading data from localStorage...");
+
+    const storedCustomerName = localStorage.getItem("customerName") || "Guest";
+    const storedCustomerId = localStorage.getItem("customerId") || "";
+    const storedEmail = localStorage.getItem("customerEmail") || "";
+    const storedMobile = localStorage.getItem("customerMobile") || "";
+    
+    // Get first account details
+    const storedAccountId = localStorage.getItem("accountId") || "";
+    const storedBalance = localStorage.getItem("balance") || "0.00";
+    const storedAccountStatus = localStorage.getItem("accountStatus") || "";
+    const storedBranchName = localStorage.getItem("branchName") || "";
+    const storedIfscCode = localStorage.getItem("ifscCode") || "";
+
+    console.log("✅ Customer Name:", storedCustomerName);
+    console.log("✅ Customer ID:", storedCustomerId);
+    console.log("✅ Account ID:", storedAccountId);
+    console.log("✅ Balance:", storedBalance);
+    console.log("✅ Account Status:", storedAccountStatus);
+
+    setCustomerName(storedCustomerName);
+    setBalance({ amount: parseFloat(storedBalance).toFixed(2) });
+    
+    setAccountInfo({
+      accountNumber: storedAccountId,
+      customerId: storedCustomerId,
+      panCard: "ABCDE1234F", // You can store this in localStorage too if needed
+      aadharCard: "1234 5678 9012", // You can store this in localStorage too if needed
+      bankBranch: storedBranchName,
+      ifscCode: storedIfscCode,
+    });
+
+    setProfileData({
+      firstName: "",
+      middleName: "",
+      lastName: "",
+      dob: "",
+      mobile: storedMobile,
+      email: storedEmail,
+      address: "",
+      aadharCard: "1234 5678 9012",
+      panCard: "ABCDE1234F",
+    });
+  }, []);
 
   // Validation helpers
   const validateAccountNumber = (num) => /^\d{12}$/.test(num);
@@ -101,10 +153,9 @@ export default function Dashboard() {
     }
   };
 
-  // Filter transactions according to new filterType, predefinedDuration, or custom dates
+  // Filter transactions
   const filterTransactions = useCallback(() => {
     let filtered = [...transactions];
-    const now = new Date();
 
     if (filterType === "custom" && fromDate && toDate) {
       const fromD = new Date(fromDate);
@@ -205,9 +256,19 @@ export default function Dashboard() {
     setOtp("");
     setOtpError("");
   };
+
   const openTransactionOverlay = () => setActiveOverlay("transactions");
   const openProfileOverlay = () => setActiveOverlay("profile");
   const closeOverlay = () => setActiveOverlay(null);
+
+  const handleLogout = () => {
+    console.log("🚪 Logging out...");
+    // Clear localStorage
+    localStorage.clear();
+    console.log("✅ localStorage cleared");
+    // Navigate to login
+    navigate("/");
+  };
 
   const detailsFields = [
     { label: "Account Number", value: accountInfo.accountNumber },
@@ -240,7 +301,7 @@ export default function Dashboard() {
         <header className="header-row">
           <div>
             <h2>Overview</h2>
-            <span className="welcome-msg">Welcome back, Oleg! 👋</span>
+            <span className="welcome-msg">Welcome back, {customerName}! 👋</span>
           </div>
           <div className="header-actions">
             <img
@@ -253,6 +314,22 @@ export default function Dashboard() {
               role="button"
               onKeyDown={(e) => e.key === "Enter" && openProfileOverlay()}
             />
+            <button
+              className="logout-btn"
+              onClick={handleLogout}
+              style={{
+                marginLeft: "1rem",
+                padding: "0.5rem 1rem",
+                background: "#f96c0f",
+                color: "#fff",
+                border: "none",
+                borderRadius: "5px",
+                cursor: "pointer",
+                fontWeight: "600",
+              }}
+            >
+              Logout
+            </button>
           </div>
         </header>
 
@@ -266,7 +343,7 @@ export default function Dashboard() {
             <div className="cbg-gradient" style={{ pointerEvents: "none" }}></div>
             <div className="card-details">
               <div className="cbg-title">Current Balance</div>
-              <div className="cbg-amount">${balance.amount}</div>
+              <div className="cbg-amount">₹{balance.amount}</div>
             </div>
           </section>
 
@@ -316,12 +393,12 @@ export default function Dashboard() {
                   tabIndex={0}
                   onClick={openTransactionOverlay}
                   onKeyDown={(e) => e.key === "Enter" && openTransactionOverlay()}
-                  aria-label={`Transaction with ${txn.accountName}, amount ${txn.amount < 0 ? `debited $${Math.abs(txn.amount)}` : `credited $${txn.amount}`}`}
+                  aria-label={`Transaction with ${txn.accountName}, amount ${txn.amount < 0 ? `debited ₹${Math.abs(txn.amount)}` : `credited ₹${txn.amount}`}`}
                 >
                   <span className={`txn-arrow ${txn.amount < 0 ? "debit" : "credit"}`}>{txn.amount < 0 ? "↗" : "↙"}</span>
                   <span className="txn-merchant">{txn.accountName}</span>
                   <span className={`txn-amount ${txn.amount < 0 ? "debit" : "credit"}`}>
-                    {txn.amount < 0 ? `-$${Math.abs(txn.amount)}` : `+$${txn.amount}`}
+                    {txn.amount < 0 ? `-₹${Math.abs(txn.amount)}` : `+₹${txn.amount}`}
                   </span>
                   <span className="txn-date">{new Date(txn.date).toLocaleDateString()}</span>
                 </div>
@@ -390,7 +467,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Overlay: Transfer */}
+      {/* Transfer Overlay - Same as your existing code */}
       {activeOverlay === "transfer" && (
         <div className="overlay" onClick={closeOverlay} aria-modal="true" role="dialog" aria-labelledby="transferTitle">
           <div className="overlay-content" onClick={(e) => e.stopPropagation()} tabIndex={-1}>
@@ -475,7 +552,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Overlay: Transaction History with radio and dropdown */}
+      {/* Transaction History Overlay - Same as your existing code */}
       {activeOverlay === "transactions" && (
         <div className="overlay" onClick={closeOverlay} aria-modal="true" role="dialog" aria-labelledby="transactionTitle">
           <div className="overlay-content transaction-overlay" onClick={(e) => e.stopPropagation()} tabIndex={-1}>
@@ -574,7 +651,7 @@ export default function Dashboard() {
                   <div role="cell" className="transaction-cell">{txn.accountName}</div>
                   <div role="cell" className="transaction-cell">{txn.amount < 0 ? "Debit" : "Credit"}</div>
                   <div role="cell" className={`transaction-cell ${txn.amount < 0 ? "debit" : "credit"}`}>
-                    {txn.amount < 0 ? `-$${Math.abs(txn.amount).toFixed(2)}` : `+$${txn.amount.toFixed(2)}`}
+                    {txn.amount < 0 ? `-₹${Math.abs(txn.amount).toFixed(2)}` : `+₹${txn.amount.toFixed(2)}`}
                   </div>
                 </div>
               )) : (
@@ -587,7 +664,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Overlay: Profile Update */}
+      {/* Profile Update Overlay - Same as your existing code */}
       {activeOverlay === "profile" && (
         <div className="overlay" onClick={closeOverlay} aria-modal="true" role="dialog" aria-labelledby="profileTitle">
           <div className="overlay-content" onClick={(e) => e.stopPropagation()} tabIndex={-1}>
