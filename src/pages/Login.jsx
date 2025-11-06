@@ -1,90 +1,140 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getCustomerById } from "../services/customerService";
+import { requestOtp, verifyOtp } from "../services/verificationService";
 import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
 
   // State for form fields
-  const [username, setUsername] = useState("");
+  const [customerId, setCustomerId] = useState("");
   const [password, setPassword] = useState("");
-  const [captchaInput, setCaptchaInput] = useState(""); // input by user
-  const [captchaValue, setCaptchaValue] = useState(""); // generated captcha
+  const [otpInput, setOtpInput] = useState(""); // OTP entered by user
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  // Generate a random captcha string
-  const generateCaptcha = () => {
-    const chars =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    let captcha = "";
-    for (let i = 0; i < 6; i++) {
-      captcha += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return captcha;
-  };
-
-  // Initialize captcha on load
-  useEffect(() => {
-    setCaptchaValue(generateCaptcha());
-  }, []);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [successMessage, setSuccessMessage] = useState(null);
+  const [customerData, setCustomerData] = useState(null);
 
   const handleRegisterClick = () => {
     navigate("/CreateNewAccount");
   };
 
-  // Refresh captcha on button click
-  const handleCaptchaRefresh = () => {
-    setCaptchaValue(generateCaptcha());
-    setCaptchaInput("");
+  // Handle Send OTP button click - Validate credentials first
+  const handleSendOtp = async () => {
     setError(null);
+    setSuccessMessage(null);
+
+    // Validate customerId and password are filled
+    if (!customerId.trim()) {
+      setError("Please enter your Customer ID.");
+      return;
+    }
+
+    if (!password.trim()) {
+      setError("Please enter your Password.");
+      return;
+    }
+
+    setSendingOtp(true);
+
+    try {
+      // Step 1: Fetch customer details to validate credentials
+      const customer = await getCustomerById(customerId);
+
+      // Step 2: Validate password
+      if (customer.password !== password) {
+        setError("Invalid Customer ID or Password.");
+        setSendingOtp(false);
+        return;
+      }
+
+      // Step 3: Store customer data for later use
+      setCustomerData(customer);
+
+      // Step 4: Send OTP to customer's email
+      const otpRequest = {
+        customerId: customerId,
+      };
+
+      const response = await requestOtp(otpRequest);
+      setSuccessMessage(
+        response.message || `OTP sent successfully to ${customer.email}`
+      );
+      setOtpSent(true);
+      setOtpInput("");
+    } catch (err) {
+      setError(err.message || "Failed to send OTP. Please try again.");
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  // Handle Verify OTP
+  const handleVerifyOtp = async () => {
+    setError(null);
+    setSuccessMessage(null);
+
+    if (!otpInput.trim()) {
+      setError("Please enter the OTP.");
+      return;
+    }
+
+    setVerifyingOtp(true);
+
+    try {
+      const verifyRequest = {
+        customerId: customerId,
+        token: otpInput,
+      };
+
+      const response = await verifyOtp(verifyRequest);
+      setSuccessMessage(response.message || "OTP verified successfully!");
+      setOtpVerified(true);
+    } catch (err) {
+      setError(err.message || "Invalid OTP. Please try again.");
+      setOtpInput("");
+    } finally {
+      setVerifyingOtp(false);
+    }
   };
 
   // Handle login form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setSuccessMessage(null);
 
-    if (captchaInput !== captchaValue) {
-      setError("Invalid captcha code.");
-      handleCaptchaRefresh();
+    // Check if OTP is verified
+    if (!otpVerified) {
+      setError("Please verify OTP before logging in.");
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await fetch("/api/identity/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: username,
-          password: password,
-          captcha: captchaInput,
-        }),
-      });
+      // Store customer data in localStorage
+      localStorage.setItem("customerId", customerData.customerId);
+      localStorage.setItem("customerName", customerData.fullName);
+      localStorage.setItem("customerEmail", customerData.email);
+      localStorage.setItem("customerMobile", customerData.mobile);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        setError(errorData.message || "Login failed.");
-        setLoading(false);
-        handleCaptchaRefresh();
-        return;
-      }
+      console.log("Login successful:", customerData);
 
-      const responseData = {
-        userId: "12345",
-        username,
-        token: "dummy-token-xyz",
-      };
-      console.log("Received:", responseData);
+      // Navigate to dashboard
       navigate("/dashboard");
     } catch (err) {
-      setError("Network error. Please try again.");
+      setError(err.message || "Login failed. Please try again.");
       setLoading(false);
-      handleCaptchaRefresh();
+      // Reset OTP verification on login failure
+      setOtpVerified(false);
+      setOtpSent(false);
+      setOtpInput("");
     }
   };
 
@@ -101,13 +151,14 @@ function Login() {
           </span>
         </div>
         <form className="au-login-form" onSubmit={handleSubmit}>
-          <label>Username</label>
+          <label>Customer ID</label>
           <input
             type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Customer ID"
+            value={customerId}
+            onChange={(e) => setCustomerId(e.target.value)}
+            placeholder="Enter Customer ID"
             required
+            disabled={otpSent}
           />
           <label>Password</label>
           <input
@@ -116,28 +167,77 @@ function Login() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter Password"
             required
+            disabled={otpSent}
           />
-          <label>Enter Captcha Code</label>
+          <label>Enter OTP</label>
           <div className="au-captcha-row">
             <input
               type="text"
-              value={captchaInput}
-              onChange={(e) => setCaptchaInput(e.target.value)}
+              value={otpInput}
+              onChange={(e) => setOtpInput(e.target.value)}
+              placeholder="Enter OTP"
               required
               autoComplete="off"
+              disabled={!otpSent || otpVerified}
+              maxLength={6}
             />
-            <div className="au-captcha-img" aria-label="captcha">
-              {captchaValue}
-            </div>
-            <button
-              className="au-captcha-refresh"
-              type="button"
-              onClick={handleCaptchaRefresh}
-              aria-label="Refresh captcha"
-            >
-              &#x21bb;
-            </button>
+            {!otpSent ? (
+              <button
+                className="au-captcha-refresh"
+                type="button"
+                onClick={handleSendOtp}
+                disabled={sendingOtp}
+                aria-label="Send OTP"
+                style={{
+                  width: "auto",
+                  padding: "0 12px",
+                  fontSize: "13px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {sendingOtp ? "Sending..." : "Send OTP"}
+              </button>
+            ) : !otpVerified ? (
+              <button
+                className="au-captcha-refresh"
+                type="button"
+                onClick={handleVerifyOtp}
+                disabled={verifyingOtp}
+                aria-label="Verify OTP"
+                style={{
+                  width: "auto",
+                  padding: "0 12px",
+                  fontSize: "13px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {verifyingOtp ? "Verifying..." : "Verify OTP"}
+              </button>
+            ) : (
+              <span
+                style={{
+                  color: "green",
+                  fontWeight: "600",
+                  fontSize: "13px",
+                  padding: "0 12px",
+                }}
+              >
+                ✓ Verified
+              </span>
+            )}
           </div>
+          {successMessage && (
+            <div
+              style={{
+                color: "green",
+                marginBottom: "1rem",
+                fontWeight: "600",
+                fontSize: "14px",
+              }}
+            >
+              {successMessage}
+            </div>
+          )}
           {error && (
             <div
               style={{
@@ -149,7 +249,11 @@ function Login() {
               {error}
             </div>
           )}
-          <button className="au-btn" type="submit" disabled={loading}>
+          <button
+            className="au-btn"
+            type="submit"
+            disabled={loading || !otpVerified}
+          >
             {loading ? "Logging in..." : "Login"}
           </button>
           <div className="au-links">
@@ -160,8 +264,9 @@ function Login() {
         <div className="au-important">
           <strong>Important</strong>
           <p>
-            Existing DFCL NetBanking customer: Login using your Username and
-            Password. You will be redirect to the Dashboard.
+            Existing DFCL NetBanking customer: Enter your Customer ID and
+            Password, then verify OTP sent to your registered email. You will be
+            redirected to the Dashboard after successful login.
           </p>
         </div>
       </div>
