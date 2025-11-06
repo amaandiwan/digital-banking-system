@@ -87,6 +87,7 @@ export default function Dashboard() {
     console.log("✅ Customer ID:", storedCustomerId);
     console.log("✅ Account ID:", storedAccountId);
     console.log("✅ Balance:", storedBalance);
+    console.log("✅ Account Status:", storedAccountStatus);
 
     setCustomerName(storedCustomerName);
     setBalance({ amount: parseFloat(storedBalance).toFixed(2) });
