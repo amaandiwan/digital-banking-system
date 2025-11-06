@@ -66,23 +66,54 @@ select {
   background: #fafafa;
 }
 
+/* Login Button Base Styling */
 .au-btn {
-  background: #f96c0f;
-  color: #fff;
+  background: #cccccc;
+  color: #888888;
   font-weight: 600;
   padding: 0.9rem 0;
   border: none;
   border-radius: 5px;
   margin-top: 1.4rem;
   margin-bottom: 0.7rem;
-  cursor: pointer;
+  cursor: not-allowed;
   font-size: 1rem;
-  transition: background 0.2s;
+  transition: all 0.3s ease;
+  opacity: 0.6;
 }
 
-.au-btn:active,
-.au-btn:focus {
-  background: #d45c0c;
+/* Button when OTP is verified and ready to submit */
+.au-btn.au-btn-enabled {
+  background: #333333;
+  color: #ffffff;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.au-btn.au-btn-enabled:hover {
+  background: #000000;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.au-btn.au-btn-enabled:active {
+  background: #1a1a1a;
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Button after submission (loading or submitted) */
+.au-btn.au-btn-submitted {
+  background: #4caf50;
+  color: #ffffff;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Disabled state styling */
+.au-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .au-links {
@@ -173,7 +204,6 @@ select {
 .au-radio-group label {
   cursor: pointer;
 }
-
 
 /* RESPONSIVE STYLES */
 @media (max-width: 950px) {

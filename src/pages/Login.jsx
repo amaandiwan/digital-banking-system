@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCustomerById } from "../services/customerService";
 import { requestOtp, verifyOtp } from "../services/verificationService";
+import { getAccountsByCustomerId } from "../services/accountService";
 import "./Login.css";
 
 function Login() {
@@ -19,6 +20,7 @@ function Login() {
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [successMessage, setSuccessMessage] = useState(null);
   const [customerData, setCustomerData] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const handleRegisterClick = () => {
     navigate("/CreateNewAccount");
@@ -93,7 +95,7 @@ function Login() {
       };
 
       const response = await verifyOtp(verifyRequest);
-      setSuccessMessage(response.message || "OTP verified successfully!");
+      setSuccessMessage(response.message || "OTP verified successfully! You can now login.");
       setOtpVerified(true);
     } catch (err) {
       setError(err.message || "Invalid OTP. Please try again.");
@@ -115,26 +117,88 @@ function Login() {
       return;
     }
 
+    // Prevent multiple submissions
+    if (submitted || loading) {
+      return;
+    }
+
     setLoading(true);
+    setSubmitted(true);
 
     try {
-      // Store customer data in localStorage
+      console.log("🔐 Login process started for customer:", customerId);
+
+      // Fetch customer accounts
+      console.log("📞 Fetching accounts for customer:", customerId);
+      const accountsData = await getAccountsByCustomerId(customerId);
+
+      console.log("✅ Accounts fetched successfully:", accountsData);
+      console.log("📊 Total accounts:", accountsData.totalAccounts);
+      console.log("🏦 Account details:", accountsData.accounts);
+
+      // Clear any existing account data from localStorage first
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (key.startsWith('accountId') || key.startsWith('balance') || key.startsWith('accountStatus'))) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach(key => localStorage.removeItem(key));
+
+      // Store customer data
       localStorage.setItem("customerId", customerData.customerId);
       localStorage.setItem("customerName", customerData.fullName);
       localStorage.setItem("customerEmail", customerData.email);
       localStorage.setItem("customerMobile", customerData.mobile);
 
-      console.log("Login successful:", customerData);
+      // Store complete accounts array as JSON
+      localStorage.setItem("accounts", JSON.stringify(accountsData.accounts));
+      localStorage.setItem("totalAccounts", accountsData.totalAccounts.toString());
+
+      console.log("💾 Storing individual account details:");
+
+      // Store individual account details
+      if (accountsData.accounts && accountsData.accounts.length > 0) {
+        accountsData.accounts.forEach((account, index) => {
+          const suffix = index === 0 ? '' : index.toString();
+          
+          // Store accountId
+          localStorage.setItem(`accountId${suffix}`, account.accountId || '');
+          console.log(`  📋 accountId${suffix}: ${account.accountId}`);
+          
+          // Store balance
+          localStorage.setItem(`balance${suffix}`, account.balance?.toString() || '0');
+          console.log(`  💰 balance${suffix}: ${account.balance}`);
+          
+          // Store accountStatus
+          localStorage.setItem(`accountStatus${suffix}`, account.accountStatus || '');
+          console.log(`  📊 accountStatus${suffix}: ${account.accountStatus}`);
+
+          // Optional: Store other useful account details
+          localStorage.setItem(`accountType${suffix}`, account.accountType || '');
+          localStorage.setItem(`branchName${suffix}`, account.branchName || '');
+          localStorage.setItem(`ifscCode${suffix}`, account.ifscCode || '');
+          localStorage.setItem(`dailyLimit${suffix}`, account.dailyLimit?.toString() || '0');
+          localStorage.setItem(`transactionBlock${suffix}`, account.transactionBlock?.toString() || 'false');
+        });
+      }
+
+      console.log("💾 Customer and account data stored in localStorage");
+      console.log("📦 LocalStorage Summary:");
+      console.log("  - Customer ID:", localStorage.getItem("customerId"));
+      console.log("  - Customer Name:", localStorage.getItem("customerName"));
+      console.log("  - Total Accounts:", localStorage.getItem("totalAccounts"));
+      console.log("  - Account IDs:", accountsData.accounts.map(acc => acc.accountId).join(", "));
+      console.log("🎉 Login successful! Navigating to dashboard...");
 
       // Navigate to dashboard
-      navigate("/dashboard");
+      navigate("/Dashboard");
     } catch (err) {
-      setError(err.message || "Login failed. Please try again.");
+      console.error("❌ Login failed:", err.message);
+      setError(err.message || "Failed to fetch account details. Please try again.");
       setLoading(false);
-      // Reset OTP verification on login failure
-      setOtpVerified(false);
-      setOtpSent(false);
-      setOtpInput("");
+      setSubmitted(false);
     }
   };
 
@@ -250,11 +314,11 @@ function Login() {
             </div>
           )}
           <button
-            className="au-btn"
+            className={`au-btn ${otpVerified && !loading && !submitted ? 'au-btn-enabled' : ''} ${submitted ? 'au-btn-submitted' : ''}`}
             type="submit"
-            disabled={loading || !otpVerified}
+            disabled={loading || !otpVerified || submitted}
           >
-            {loading ? "Logging in..." : "Login"}
+            {loading ? "Logging in..." : submitted ? "Logged In" : "Login"}
           </button>
           <div className="au-links">
             <a href="/retrieve-username">Forgot Username</a>

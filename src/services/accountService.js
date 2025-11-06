@@ -83,7 +83,7 @@ const logError = (method, url, error, duration) => {
  */
 export const getAccountsByCustomerId = async (customerId) => {
     // Build URL with query parameter
-    const url = `${ACCOUNT_API_URL}/account?filter[customerId]=${customerId}`;
+    const url = `${ACCOUNT_API_URL}/account?filter%5BcustomerId%5D=${customerId}`;
     const method = 'GET';
     const headers = { 
         'Accept': 'application/json',
