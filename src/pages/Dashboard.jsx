@@ -1,16 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveAs } from "file-saver";
+import { fetchMarketRates, getLastUpdateTime } from "../services/marketRateService";
 import "./Dashboard.css";
 import profileIcon from "../images/profile-icon.png";
 import transferIcon from "../images/transfer-icon.png";
-
-const marketRatesToday = {
-  Gold: 56200,
-  Silver: 735,
-  USD: 76.6,
-  EUR: 84.3,
-};
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -26,6 +20,16 @@ export default function Dashboard() {
     bankBranch: "",
     ifscCode: "",
   });
+
+  // Market rates state
+  const [marketRates, setMarketRates] = useState({
+    Gold: 123549,
+    Silver: 1515,
+    USD: 83.5,
+    EUR: 90.2,
+  });
+  const [lastUpdate, setLastUpdate] = useState("");
+  const [loadingRates, setLoadingRates] = useState(false);
 
   const [transactions] = useState([
     { id: 1, accountNumber: "123456789012", accountName: "John Doe", amount: -5.3, date: "2025-07-12T09:34:00" },
@@ -95,8 +99,8 @@ export default function Dashboard() {
     setAccountInfo({
       accountNumber: storedAccountId,
       customerId: storedCustomerId,
-      panCard: "ABCDE1234F", // You can store this in localStorage too if needed
-      aadharCard: "1234 5678 9012", // You can store this in localStorage too if needed
+      panCard: "ABCDE1234F",
+      aadharCard: "1234 5678 9012",
       bankBranch: storedBranchName,
       ifscCode: storedIfscCode,
     });
@@ -113,6 +117,27 @@ export default function Dashboard() {
       panCard: "ABCDE1234F",
     });
   }, []);
+
+  // Fetch market rates on component mount
+  useEffect(() => {
+    fetchRates();
+  }, []);
+
+  // Function to fetch market rates
+  const fetchRates = async () => {
+    setLoadingRates(true);
+    try {
+      console.log("🔄 Refreshing market rates...");
+      const rates = await fetchMarketRates();
+      setMarketRates(rates);
+      setLastUpdate(getLastUpdateTime());
+      console.log("✅ Market rates updated successfully");
+    } catch (error) {
+      console.error("❌ Failed to fetch market rates:", error);
+    } finally {
+      setLoadingRates(false);
+    }
+  };
 
   // Validation helpers
   const validateAccountNumber = (num) => /^\d{12}$/.test(num);
@@ -263,10 +288,8 @@ export default function Dashboard() {
 
   const handleLogout = () => {
     console.log("🚪 Logging out...");
-    // Clear localStorage
     localStorage.clear();
     console.log("✅ localStorage cleared");
-    // Navigate to login
     navigate("/");
   };
 
@@ -423,16 +446,50 @@ export default function Dashboard() {
             </form>
           </section>
 
-          {/* Today's Market Rates Card */}
+          {/* Today's Market Rates Card - UPDATED */}
           <section className="conversion-card" aria-label="Current Market Rates">
-            <div className="widget-title">Today's Market Rates (INR)</div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+              <div className="widget-title">Today's Market Rates (INR)</div>
+              <button
+                onClick={fetchRates}
+                disabled={loadingRates}
+                style={{
+                  background: "none",
+                  border: "1px solid #692483",
+                  borderRadius: "5px",
+                  padding: "4px 8px",
+                  cursor: loadingRates ? "not-allowed" : "pointer",
+                  color: "#692483",
+                  fontWeight: "600",
+                  fontSize: "12px",
+                  transition: "all 0.2s ease",
+                  opacity: loadingRates ? 0.6 : 1,
+                }}
+                title="Refresh market rates"
+                aria-label="Refresh market rates"
+              >
+                <span style={{ 
+                  display: "inline-block", 
+                  animation: loadingRates ? "spin 1s linear infinite" : "none" 
+                }}>
+                  ↻
+                </span>
+              </button>
+            </div>
+            
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              {Object.entries(marketRatesToday).map(([key, price]) => (
+              {Object.entries(marketRates).map(([key, price]) => (
                 <div key={key}>
                   <strong>{key}:</strong> ₹{price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
               ))}
             </div>
+            
+            {lastUpdate && (
+              <div style={{ marginTop: "12px", fontSize: "11px", color: "#888", fontStyle: "italic" }}>
+                Last updated: {lastUpdate}
+              </div>
+            )}
           </section>
         </div>
       </div>
@@ -467,7 +524,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Transfer Overlay - Same as your existing code */}
+      {/* Transfer Overlay */}
       {activeOverlay === "transfer" && (
         <div className="overlay" onClick={closeOverlay} aria-modal="true" role="dialog" aria-labelledby="transferTitle">
           <div className="overlay-content" onClick={(e) => e.stopPropagation()} tabIndex={-1}>
@@ -552,7 +609,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Transaction History Overlay - Same as your existing code */}
+      {/* Transaction History Overlay */}
       {activeOverlay === "transactions" && (
         <div className="overlay" onClick={closeOverlay} aria-modal="true" role="dialog" aria-labelledby="transactionTitle">
           <div className="overlay-content transaction-overlay" onClick={(e) => e.stopPropagation()} tabIndex={-1}>
@@ -656,7 +713,7 @@ export default function Dashboard() {
                 </div>
               )) : (
                 <div role="row" className="transaction-row no-data" style={{ gridColumn: "1 / -1", textAlign: "center" }}>
-                  <div role="cell" className="transaction-cell" colSpan="6">No transactions found.</div>
+                  <div role="cell" className="transaction-cell">No transactions found.</div>
                 </div>
               )}
             </div>
@@ -664,7 +721,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Profile Update Overlay - Same as your existing code */}
+      {/* Profile Update Overlay */}
       {activeOverlay === "profile" && (
         <div className="overlay" onClick={closeOverlay} aria-modal="true" role="dialog" aria-labelledby="profileTitle">
           <div className="overlay-content" onClick={(e) => e.stopPropagation()} tabIndex={-1}>
