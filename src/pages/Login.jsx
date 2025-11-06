@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCustomerById } from "../services/customerService";
 import { requestOtp, verifyOtp } from "../services/verificationService";
@@ -21,10 +21,39 @@ function Login() {
   const [successMessage, setSuccessMessage] = useState(null);
   const [customerData, setCustomerData] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  
+  // Timer state
+  const [timer, setTimer] = useState(0);
+  const [isTimerActive, setIsTimerActive] = useState(false);
 
   const handleRegisterClick = () => {
     navigate("/CreateNewAccount");
   };
+
+  // Timer countdown effect
+  useEffect(() => {
+    let interval = null;
+    
+    if (isTimerActive && timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prevTimer) => {
+          if (prevTimer <= 1) {
+            setIsTimerActive(false);
+            setOtpSent(false); // Allow resending OTP
+            console.log("⏰ OTP timer expired. You can request a new OTP.");
+            return 0;
+          }
+          return prevTimer - 1;
+        });
+      }, 1000);
+    } else if (timer === 0) {
+      setIsTimerActive(false);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isTimerActive, timer]);
 
   // Handle Send OTP button click - Validate credentials first
   const handleSendOtp = async () => {
@@ -45,31 +74,59 @@ function Login() {
     setSendingOtp(true);
 
     try {
-      // Step 1: Fetch customer details to validate credentials
-      const customer = await getCustomerById(customerId);
-
-      // Step 2: Validate password
-      if (customer.password !== password) {
-        setError("Invalid Customer ID or Password.");
+      console.log("🔍 Validating Customer ID:", customerId);
+      
+      // Step 1: Fetch customer details to validate Customer ID exists
+      let customer;
+      try {
+        customer = await getCustomerById(customerId);
+        console.log("✅ Customer found:", customer.customerId);
+      } catch (customerError) {
+        console.error("❌ Customer not found:", customerError.message);
+        setError("Customer ID not found. Please check your Customer ID.");
         setSendingOtp(false);
         return;
       }
 
+      console.log("🔐 Validating password for customer:", customerId);
+      
+      // Step 2: Validate password
+      if (customer.password !== password) {
+        console.error("❌ Password incorrect for customer:", customerId);
+        setError("Incorrect Password. Please try again.");
+        setSendingOtp(false);
+        return;
+      }
+
+      console.log("✅ Password validated successfully");
+
       // Step 3: Store customer data for later use
       setCustomerData(customer);
 
+      console.log("📧 Sending OTP to:", customer.email);
+      
       // Step 4: Send OTP to customer's email
       const otpRequest = {
         customerId: customerId,
       };
 
       const response = await requestOtp(otpRequest);
+      
+      console.log("✅ OTP sent successfully");
+      
       setSuccessMessage(
         response.message || `OTP sent successfully to ${customer.email}`
       );
       setOtpSent(true);
       setOtpInput("");
+      
+      // Start 60-second timer
+      setTimer(60);
+      setIsTimerActive(true);
+      console.log("⏰ OTP timer started: 50 seconds");
+      
     } catch (err) {
+      console.error("❌ Error in handleSendOtp:", err.message);
       setError(err.message || "Failed to send OTP. Please try again.");
     } finally {
       setSendingOtp(false);
@@ -89,15 +146,25 @@ function Login() {
     setVerifyingOtp(true);
 
     try {
+      console.log("🔐 Verifying OTP for customer:", customerId);
+      
       const verifyRequest = {
         customerId: customerId,
         token: otpInput,
       };
 
       const response = await verifyOtp(verifyRequest);
+      
+      console.log("✅ OTP verified successfully");
+      
+      // Stop timer on successful verification
+      setIsTimerActive(false);
+      setTimer(0);
+      
       setSuccessMessage(response.message || "OTP verified successfully! You can now login.");
       setOtpVerified(true);
     } catch (err) {
+      console.error("❌ OTP verification failed:", err.message);
       setError(err.message || "Invalid OTP. Please try again.");
       setOtpInput("");
     } finally {
@@ -140,7 +207,7 @@ function Login() {
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && (key.startsWith('accountId') || key.startsWith('balance') || key.startsWith('accountStatus'))) {
+        if (key && (key.startsWith('accountId') || key.startsWith('balance') || key.startsWith('accountStatus') || key.startsWith('accountType') || key.startsWith('branchName') || key.startsWith('ifscCode') || key.startsWith('dailyLimit') || key.startsWith('transactionBlock'))) {
           keysToRemove.push(key);
         }
       }
@@ -193,13 +260,20 @@ function Login() {
       console.log("🎉 Login successful! Navigating to dashboard...");
 
       // Navigate to dashboard
-      navigate("/Dashboard");
+      navigate("/dashboard");
     } catch (err) {
       console.error("❌ Login failed:", err.message);
       setError(err.message || "Failed to fetch account details. Please try again.");
       setLoading(false);
       setSubmitted(false);
     }
+  };
+
+  // Format timer display (MM:SS)
+  const formatTimer = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   return (
@@ -222,7 +296,7 @@ function Login() {
             onChange={(e) => setCustomerId(e.target.value)}
             placeholder="Enter Customer ID"
             required
-            disabled={otpSent}
+            disabled={otpSent && isTimerActive}
           />
           <label>Password</label>
           <input
@@ -231,7 +305,7 @@ function Login() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter Password"
             required
-            disabled={otpSent}
+            disabled={otpSent && isTimerActive}
           />
           <label>Enter OTP</label>
           <div className="au-captcha-row">
@@ -262,21 +336,35 @@ function Login() {
                 {sendingOtp ? "Sending..." : "Send OTP"}
               </button>
             ) : !otpVerified ? (
-              <button
-                className="au-captcha-refresh"
-                type="button"
-                onClick={handleVerifyOtp}
-                disabled={verifyingOtp}
-                aria-label="Verify OTP"
-                style={{
-                  width: "auto",
-                  padding: "0 12px",
-                  fontSize: "13px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {verifyingOtp ? "Verifying..." : "Verify OTP"}
-              </button>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <button
+                  className="au-captcha-refresh"
+                  type="button"
+                  onClick={handleVerifyOtp}
+                  disabled={verifyingOtp}
+                  aria-label="Verify OTP"
+                  style={{
+                    width: "auto",
+                    padding: "0 12px",
+                    fontSize: "13px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {verifyingOtp ? "Verifying..." : "Verify OTP"}
+                </button>
+                {isTimerActive && timer > 0 && (
+                  <span
+                    style={{
+                      color: "#f96c0f",
+                      fontWeight: "600",
+                      fontSize: "13px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {formatTimer(timer)}
+                  </span>
+                )}
+              </div>
             ) : (
               <span
                 style={{
@@ -290,6 +378,17 @@ function Login() {
               </span>
             )}
           </div>
+          {isTimerActive && timer > 0 && !otpVerified && (
+            <div
+              style={{
+                color: "#666",
+                marginBottom: "0.5rem",
+                fontSize: "13px",
+              }}
+            >
+              OTP expires in {formatTimer(timer)}. You can request a new OTP after it expires.
+            </div>
+          )}
           {successMessage && (
             <div
               style={{

@@ -104,7 +104,6 @@ export default function Dashboard() {
   // Filter transactions according to new filterType, predefinedDuration, or custom dates
   const filterTransactions = useCallback(() => {
     let filtered = [...transactions];
-    const now = new Date();
 
     if (filterType === "custom" && fromDate && toDate) {
       const fromD = new Date(fromDate);
