@@ -34,7 +34,7 @@ body {
 
 .welcome-msg {
   color: #888;
-  font-size: 1.08rem;
+  font-size: 1.5rem;
 }
 
 .header-actions {
@@ -113,31 +113,6 @@ body {
 .card-details {
   position: relative;
   z-index: 2;
-}
-
-/* Balance Header with Refresh Button */
-.balance-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.cbg-title {
-  color: var(--purple);
-  font-size: 1.1rem;
-  font-weight: bold;
-}
-
-.refresh-btn {
-  background: rgba(255,255,255,0.3);
-  border: 1px solid rgba(255,255,255,0.5);
-  border-radius: 5px;
-  padding: 4px 8px;
-  cursor: pointer;
-  color: #fff;
-  font-weight: 600;
-  font-size: 12px;
-  transition: all 0.2s ease;
 }
 
 .refresh-btn:disabled {
@@ -285,6 +260,90 @@ body {
   cursor: pointer;
 }
 
+/* Transaction List */
+.transaction-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+  background: white;
+  border-radius: 13px;
+  box-shadow: 0 2px 16px 0 rgba(130,106,251,0.07), 0 0.5px 2px 0 rgba(0,0,0,.03);
+  padding: 16px 14px 14px 14px;
+}
+
+.transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 1.07rem;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.transaction-table th,
+.transaction-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.transaction-table th {
+  background: #f6f1ff;
+  color: #3f277c;
+  font-weight: 700;
+  font-size: 1.08rem;
+  border-bottom: 2px solid #d4c8e8;
+  letter-spacing: 0.01em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.transaction-table tbody tr:nth-child(even) {
+  background: #faf7ff;
+}
+
+.transaction-table tbody tr:hover {
+  background-color: #f2f0fd;
+  transition: background 0.12s;
+}
+
+.amount-credit {
+  color: #23b769;
+  font-weight: bold;
+}
+
+.amount-debit {
+  color: #d43c3c;
+  font-weight: bold;
+}
+
+.transaction-table .text-right {
+  text-align: right;
+}
+
+.no-transactions {
+  text-align: center;
+  padding: 34px 10px;
+  color: #b8b6c5;
+  font-size: 1.12rem;
+  background: none;
+  border: none;
+}
+
+/* Responsive: make it scroll if table is wide */
+@media (max-width: 900px) {
+  .transaction-table th,
+  .transaction-table td {
+    padding: 7px 9px;
+    font-size: 0.97rem;
+  }
+  .transaction-table-wrapper {
+    padding: 10px 3px 6px 3px;
+  }
+}
+
 .widget-title {
   font-weight: bold;
   font-size: 1.08rem;
@@ -315,33 +374,71 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: 16px;
 }
 
-.txn-arrow {
-  font-size: 1.2rem;
+.txn-mini-table-header,
+.widget-listitem {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 1fr;
+  align-items: center;
+  padding: 0 0 4px 0;
+  font-size: 1.04rem;
 }
 
-.txn-arrow.debit,
-.txn-amount.debit {
-  color: #d93c3c;
+.txn-mini-table-header {
+  color: #34276D;
   font-weight: bold;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #ececec;
+  background: none;
+  font-size: 1.07rem;
 }
 
-.txn-arrow.credit,
-.txn-amount.credit {
-  color: #50b851;
+.amount-failed {
+  color: #bf971d;
+  font-weight: 500;
+}
+
+.widget-listitem {
+  background: none;
+  border-radius: 0;
+  color: #363356;
+  font-weight: 500;
+  font-size: 1.03rem;
+}
+
+.widget-listitem .txn-mini-account {
+  font-family: inherit;
+  font-size: 1rem;
+  color: #615a87;
+  word-break: break-all;
+}
+
+.widget-listitem .txn-mini-amount-credit {
+  color: #28a745;
   font-weight: bold;
+  text-align: right;
 }
 
-.txn-merchant {
-  min-width: 110px;
-  font-weight: 600;
+.widget-listitem .txn-mini-amount-debit {
+  color: #dc3545;
+  font-weight: bold;
+  text-align: right;
 }
 
-.txn-date {
-  font-size: 0.98rem;
-  color: #a4a4a4;
-  margin-left: 8px;
+.widget-listitem > div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .txn-mini-table-header,
+  .widget-listitem {
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 0.98rem;
+  }
 }
 
 /* Transfer Card */
@@ -393,6 +490,33 @@ body {
 .transfer-card-meta {
   font-size: 0.97rem;
   color: #957bcb;
+}
+
+/* balance conversion card */
+.balance-refresh-btn{
+  position: absolute;
+  top: 18px;
+  right: 28px;
+  z-index: 3; /* Above gradient */
+  margin: 0;
+  background: none;
+  border: 1px solid #692483;
+  border-radius: 5px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: #692483;
+  font-weight: 600;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.balance-refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.balance-refresh-btn:hover:not(:disabled) {
+  background: rgba(105, 36, 131, 0.1);
 }
 
 /* Market Rates */
@@ -736,6 +860,36 @@ form textarea:focus {
 .active-btn-small:hover {
   background: #5f3db8;
 }
+/* Transfer Card */
+.transfer-card {
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  flex: 1 1 300px;
+  min-width: 280px;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.transfer-card .widget-title {
+  font-weight: bold;
+  font-size: 1.08rem;
+  margin-bottom: 14px;
+  color: #34276d;
+}
+
+.transfer-icon-wrapper svg {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  display: block;
+}
 
 /* OTP Styles */
 .otp-message {
@@ -759,7 +913,7 @@ form textarea:focus {
 .resend-otp-btn {
   background: none;
   border: none;
-  color: #7453D0;
+  color: var(--purple);
   cursor: pointer;
   text-decoration: underline;
   font-size: 14px;
@@ -778,6 +932,7 @@ form textarea:focus {
 /* Transaction Result */
 .transaction-result {
   text-align: center;
+  padding: 24px 0;
 }
 
 .result-icon {
@@ -794,6 +949,7 @@ form textarea:focus {
 }
 
 .result-title {
+  font-weight: 600;
   margin-bottom: 24px;
 }
 
@@ -805,230 +961,27 @@ form textarea:focus {
   color: #dc3545;
 }
 
-.result-details {
-  text-align: left;
-  margin-top: 24px;
-}
-
 .result-details p {
   margin: 8px 0;
+  text-align: left;
 }
 
 .failed-reason {
   color: #dc3545;
+  font-weight: 600;
 }
 
-/* Transaction Filters */
-.transaction-filters {
-  margin-top: 24px;
-  margin-bottom: 24px;
+/* Character Count */
+.character-count {
+  font-size: 12px;
+  color: #888;
+  margin-top: 4px;
 }
 
-.filter-type-selector {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.filter-radio {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.predefined-buttons {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.custom-date-filter,
-.custom-duration-filter {
-  display: flex;
-  gap: 16px;
-}
-
-.date-field {
-  display: flex;
-  flex-direction: column;
-}
-
-.date-input {
-  width: 200px;
-  padding: 8px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-}
-
-/* Transaction Summary */
-.transaction-summary {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 16px;
-  align-items: center;
-}
-
-/* Transaction Table */
-.transaction-table-wrapper {
-  overflow-x: auto;
-}
-
-.transaction-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.transaction-table th,
-.transaction-table td {
-  padding: 12px;
-  text-align: left;
-}
-
-.transaction-table thead tr {
-  border-bottom: 2px solid var(--purple);
-}
-
-.transaction-table tbody tr {
-  border-bottom: 1px solid #ddd;
-}
-
-.transaction-table .text-right {
-  text-align: right;
-}
-
-.transaction-table .amount-debit {
+/* Error Text */
+.error-text {
   color: #dc3545;
-  font-weight: 600;
-}
-
-.transaction-table .amount-credit {
-  color: #28a745;
-  font-weight: 600;
-}
-
-.no-transactions {
-  padding: 24px;
-  text-align: center;
-  color: #888;
-}
-
-/* Pagination */
-.pagination {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 24px;
-}
-
-.pagination-btn {
-  padding: 8px 16px;
-  border-radius: 5px;
-  border: 1px solid #7453D0;
-  background: #fff;
-  color: #7453D0;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.pagination-btn.active {
-  background: #7453D0;
-  color: #fff;
-}
-
-.pagination-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  background: #7453D0;
-  color: #fff;
-}
-
-/* Profile Loading */
-.loading-message {
-  text-align: center;
-  padding: 48px;
-  color: #888;
-}
-
-.nominee-fields {
-  margin-top: 16px;
-}
-
-/* Spinner animation */
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-.spin {
-  display: inline-block;
-  animation: spin 1s linear infinite;
-}
-
-/* Responsive layout for smaller screens */
-@media (max-width: 950px) {
-  .dashboard-toprow,
-  .dashboard-mainrow {
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .cashback-offer-card {
-    padding-left: 32px;
-  }
-}
-
-@media (max-width: 768px) {
-  .dashboard-narrow {
-    padding: 12px 4px;
-    gap: 13px;
-  }
-
-  .dashboard-toprow,
-  .dashboard-mainrow {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .current-balance-card,
-  .transactions-card,
-  .transfer-card,
-  .conversion-card {
-    min-width: 100%;
-    max-width: 100%;
-  }
-
-  .widget-listitem {
-    grid-template-columns: 20px 2fr 1.5fr 1.5fr;
-    font-size: 0.95rem;
-  }
-
-  .quick-transfer-card {
-    padding: 14px;
-    margin-top: 15px;
-  }
-
-  .cashback-offer-card {
-    padding: 22px 14px 22px 22px;
-  }
-
-  .filter-type-selector {
-    flex-direction: column;
-  }
-
-  .custom-duration-filter {
-    flex-direction: column;
-  }
-
-  .date-input {
-    width: 100%;
-  }
+  font-size: 12px;
+  margin-top: 4px;
+  margin-bottom: 8px;
 }
