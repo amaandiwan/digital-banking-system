@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createCustomer } from "../services/customerService";
+import Footer from "../components/Footer";
 import "./CreateNewAccount.css";
 
 function CreateNewAccount() {
@@ -587,6 +588,7 @@ function CreateNewAccount() {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { getCustomerById } from "../services/customerService";
 import { requestOtp, verifyOtp } from "../services/verificationService";
 import { emailAccountDetails } from "../services/notificationService";
 import "./RetrieveUsername.css";
+import Footer from "../components/Footer";
 
 function RetrieveCustomerId() {
   const navigate = useNavigate();
@@ -541,6 +542,7 @@ function RetrieveCustomerId() {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

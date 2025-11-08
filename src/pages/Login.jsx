@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getCustomerById } from "../services/customerService";
 import { requestOtp, verifyOtp } from "../services/verificationService";
 import { getAccountsByCustomerId } from "../services/accountService";
+import Footer from "../components/Footer";
 import "./Login.css";
 
 function Login() {
@@ -433,6 +434,7 @@ function Login() {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

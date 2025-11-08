@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
-
 import { fetchMarketRates, getLastUpdateTime } from '../services/marketRateService';
 import { getCustomerById, updateCustomer } from '../services/customerService';
 import { getAccountById } from '../services/accountService';
 import { fetchTransactions, getTransactionsFromAccountId } from '../services/transactionService';
 import { requestOtp, verifyOtp } from '../services/verificationService';
-
-import './Dashboard.css';
 import profileIcon from '../images/profile-icon.png';
 import transferIcon from '../images/transfer-icon.png';
+import Footer from '../components/Footer';
+import './Dashboard.css';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -1087,6 +1086,7 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+      <Footer />
     </div>
   );
 }

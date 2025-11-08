@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getCustomerById, updateCustomer } from "../services/customerService";
 import { requestOtp, verifyOtp } from "../services/verificationService";
 import "./ForgotPassword.css";
+import Footer from "../components/Footer";
 
 function ForgotPassword() {
   const navigate = useNavigate();
@@ -585,6 +586,7 @@ function ForgotPassword() {
           </p>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

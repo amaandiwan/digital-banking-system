@@ -1,0 +1,88 @@
+.dfcl-footer {
+  width: 100%;
+  background: #fff;
+  border-top: 2px solid #ED232A;
+  font-size: 14px;
+  color: #666;
+}
+
+.dfcl-footer-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 8px 18px 6px 18px;
+  box-sizing: border-box;
+}
+
+.dfcl-footer-logo-wrap {
+  margin-right: 10px;
+}
+
+.dfcl-footer-logo {
+  width: 60px;
+  height: 32px;
+  background: linear-gradient(135deg, #ED232A 50%, #004C8F 50%);
+  border-radius: 50% / 50%; /* elliptical shape */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  font-size: 1rem;
+  font-family: Arial, sans-serif;
+  letter-spacing: 1.2px;
+  user-select: none;
+}
+
+.dfcl-footer-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dfcl-footer-support {
+  margin-left: 12px;
+  color: #ED232A;
+  font-weight: bold;
+}
+
+.dfcl-footer-support a {
+  color: #004C8F;
+  text-decoration: none;
+  font-weight: normal;
+}
+
+.dfcl-footer-links {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.dfcl-footer-links a {
+  color: #004C8F;
+  margin: 0 8px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.dfcl-footer-separator {
+  font-weight: bold;
+  color: #ED232A;
+}
+
+@media (min-width: 651px) {
+  .dfcl-footer {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 1000;
+  }
+}
+
+@media (max-width: 649px) {
+  .dfcl-footer {
+    display: none;
+  }
+}

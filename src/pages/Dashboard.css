@@ -14,7 +14,7 @@ body {
 .dashboard-narrow {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 16px;
+  padding: 28px 16px 80px 16px; /* Increase bottom padding to avoid footer overlap */
   display: flex;
   flex-direction: column;
   gap: 32px;
