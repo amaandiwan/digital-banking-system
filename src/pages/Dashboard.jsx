@@ -1,22 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
-import {
-  fetchMarketRates,
-  getLastUpdateTime
-} from '../services/marketRateService';
-import {
-  getCustomerById,
-  updateCustomer
-} from '../services/customerService';
+
+import { fetchMarketRates, getLastUpdateTime } from '../services/marketRateService';
+import { getCustomerById, updateCustomer } from '../services/customerService';
 import { getAccountById } from '../services/accountService';
-import {
-  getTransactionsByAccountId,
-} from '../services/transactionService';
-import {
-  requestOtp,
-  verifyOtp
-} from '../services/verificationService';
+import { getTransactionsByAccountId } from '../services/transactionService';
+import { requestOtp, verifyOtp } from '../services/verificationService';
+
 import './Dashboard.css';
 import profileIcon from '../images/profile-icon.png';
 import transferIcon from '../images/transfer-icon.png';
@@ -24,9 +15,7 @@ import transferIcon from '../images/transfer-icon.png';
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  // Profile states
-  const profileActiveButtonRef = useRef(null);
-  // Account & customer states
+  // State for account & customer info
   const [customerName, setCustomerName] = useState('');
   const [balance, setBalance] = useState(0.0);
   const [accountStatus, setAccountStatus] = useState('OPEN');
@@ -38,20 +27,15 @@ export default function Dashboard() {
     bankBranch: '',
     ifscCode: '',
     accountType: '',
-    dailyLimit: 0
+    dailyLimit: 0,
   });
 
   // Market rates
-  const [marketRates, setMarketRates] = useState({
-    Gold: 0,
-    Silver: 0,
-    USD: 0,
-    EUR: 0
-  });
+  const [marketRates, setMarketRates] = useState({ Gold: 0, Silver: 0, USD: 0, EUR: 0 });
   const [lastUpdate, setLastUpdate] = useState('');
   const [loadingRates, setLoadingRates] = useState(false);
 
-  // Transactions & filtering
+  // Transactions
   const [transactions, setTransactions] = useState([]);
   const [filteredTransactions, setFilteredTransactions] = useState([]);
   const [activeOverlay, setActiveOverlay] = useState(null);
@@ -66,18 +50,18 @@ export default function Dashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-  // Profile update
+  // Profile for update
   const [profileData, setProfileData] = useState({});
   const [profileErrors, setProfileErrors] = useState({});
   const [loadingProfile, setLoadingProfile] = useState(false);
 
-  // Transfers - state for overlay multi-step
-  const [transferStep, setTransferStep] = useState(1); // 1: details, 2: OTP, 3: result
+  // Transfer States for overlay
+  const [transferStep, setTransferStep] = useState(1);
   const [transferData, setTransferData] = useState({
     toAccountId: '',
     toIfscCode: '',
     amount: '',
-    message: ''
+    message: '',
   });
   const [transferErrors, setTransferErrors] = useState({});
 
@@ -104,7 +88,7 @@ export default function Dashboard() {
         bankBranch: data.branchName,
         ifscCode: data.ifscCode,
         accountType: data.accountType,
-        dailyLimit: data.dailyLimit
+        dailyLimit: data.dailyLimit,
       });
 
       if (data.accountStatus === 'CLOSED') {
@@ -117,7 +101,7 @@ export default function Dashboard() {
     }
   };
 
-  // Refresh balance with loading indicator
+  // Refresh balance with loading indication
   const refreshBalance = async () => {
     const accountId = localStorage.getItem('accountId');
     if (!accountId) return;
@@ -134,7 +118,7 @@ export default function Dashboard() {
     }
   };
 
-  // Fetch transactions with optional filters
+  // Fetch Transactions
   const fetchTransactions = async (accountId, params = {}) => {
     try {
       const data = await getTransactionsByAccountId(accountId, params);
@@ -146,7 +130,7 @@ export default function Dashboard() {
     }
   };
 
-  // Fetch customer profile for profile overlay
+  // Fetch Customer Profile and map pan and aadhar correctly
   const fetchCustomerProfile = async () => {
     const customerId = localStorage.getItem('customerId');
     if (!customerId) return;
@@ -154,7 +138,11 @@ export default function Dashboard() {
     setLoadingProfile(true);
     try {
       const data = await getCustomerById(customerId);
-      setProfileData(data);
+      setProfileData({
+        ...data,
+        aadharCard: data.aadhar || '',
+        panCard: data.pan || '',
+      });
       setCustomerName(data.fullName);
     } catch (error) {
       alert('Failed to fetch customer profile: ' + error.message);
@@ -163,8 +151,8 @@ export default function Dashboard() {
     }
   };
 
-  // Update customer profile
-  const updateCustomerProfile = async (payload) => {
+  // Update Customer Profile, map pan and aadhar back
+  const updateCustomerProfile = async (profilePayload) => {
     const customerId = localStorage.getItem('customerId');
     if (!customerId) return;
 
@@ -174,17 +162,29 @@ export default function Dashboard() {
     }
 
     try {
-      const data = await updateCustomer(customerId, payload);
-      setProfileData(data);
+      const payloadToSend = {
+        ...profilePayload,
+        aadhar: profilePayload.aadharCard,
+        pan: profilePayload.panCard,
+      };
+      delete payloadToSend.aadharCard;
+      delete payloadToSend.panCard;
+
+      const data = await updateCustomer(customerId, payloadToSend);
+      setProfileData({
+        ...data,
+        aadharCard: data.aadhar || '',
+        panCard: data.pan || '',
+      });
       setCustomerName(data.fullName);
       alert('Customer details updated successfully!');
       setActiveOverlay(null);
     } catch (error) {
-      alert('Failed to update profile: ' + error.message);
+      alert('Failed to update customer profile: ' + error.message);
     }
   };
 
-  // Transaction filtering logic
+  // Transaction Filtering Logic
   useEffect(() => {
     const applyFilter = async () => {
       const accountId = localStorage.getItem('accountId');
@@ -202,7 +202,6 @@ export default function Dashboard() {
     applyFilter();
   }, [filterType, predefinedDuration, customDate, fromDate, toDate]);
 
-  // Helper for predefined date ranges
   const getPredefinedDateRange = (duration) => {
     const today = new Date();
     let fromDate = null;
@@ -234,35 +233,29 @@ export default function Dashboard() {
         break;
       default:
         fromDate = null;
+        break;
     }
 
     if (!fromDate) return {};
     return {
       fromDate: fromDate.toISOString().split('T')[0],
-      tillDate: today.toISOString().split('T')[0]
+      tillDate: today.toISOString().split('T')[0],
     };
   };
 
-  // Pagination helpers
+  // Pagination logic
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentTransactions = filteredTransactions.slice(indexOfFirstItem, indexOfLastItem);
   const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
 
-  const paginate = (number) => {
-    if (number > 0 && number <= totalPages) {
-      setCurrentPage(number);
-    }
-  };
-
-  // Profile form handlers
+  // Profile change handlers and validation
   const handleProfileInputChange = (e) => {
     const { name, value } = e.target;
     setProfileData(prev => ({ ...prev, [name]: value }));
     setProfileErrors(prev => ({ ...prev, [name]: null }));
   };
 
-  // Simple validations for profile only key fields
   const validateProfileForm = () => {
     const errors = {};
 
@@ -285,8 +278,9 @@ export default function Dashboard() {
 
     const payload = {
       ...profileData,
-      fullName: [profileData.firstName, profileData.middleName, profileData.lastName].filter(Boolean).join(' ').trim()
+      fullName: [profileData.firstName, profileData.middleName, profileData.lastName].filter(Boolean).join(' ').trim(),
     };
+
     await updateCustomerProfile(payload);
   };
 
@@ -311,7 +305,7 @@ export default function Dashboard() {
       toAccountId: '',
       toIfscCode: '',
       amount: '',
-      message: ''
+      message: '',
     });
     setTransferErrors({});
     setOtp('');
@@ -323,14 +317,13 @@ export default function Dashboard() {
 
   const closeOverlay = () => {
     setActiveOverlay(null);
-    // Reset transfer related states on close
     if (activeOverlay === 'transfer') {
       setTransferStep(1);
       setTransactionResult(null);
     }
   };
 
-  // Transfer form handlers & validation
+  // Transfer input handlers and validation
   const handleTransferInputChange = (e) => {
     const { name, value } = e.target;
     setTransferData(prev => ({ ...prev, [name]: value }));
@@ -341,13 +334,13 @@ export default function Dashboard() {
     const errors = {};
     if (!transferData.toAccountId.match(/^\d{10}$/)) errors.toAccountId = 'Account number must be 10 digits';
     if (!transferData.toIfscCode.match(/^[A-Za-z]{4}\d{7}$/)) errors.toIfscCode = 'IFSC code must be 11 chars like ABCD0123456';
-    if (!transferData.amount || isNaN(transferData.amount) || Number(transferData.amount) <= 0 || Number(transferData.amount) > 500000) errors.amount = 'Amount must be positive and less than or equal to 5,00,000';
+    if (!transferData.amount || isNaN(transferData.amount) || Number(transferData.amount) <= 0 || Number(transferData.amount) > 500000) errors.amount = 'Amount must be positive and ≤ 5,00,000';
     if (!transferData.message.trim()) errors.message = 'Message is required';
     setTransferErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  // Handle First Step (Transfer Details) Submit - Request OTP
+  // Request OTP on transfer details submit
   const handleTransferDetailsSubmit = async (e) => {
     e.preventDefault();
     if (!validateTransferDetails()) return;
@@ -363,11 +356,11 @@ export default function Dashboard() {
     }
   };
 
-  // OTP Timer Effect
+  // Timer effect for OTP resend
   useEffect(() => {
     if (transferStep === 2 && otpTimer > 0) {
       const interval = setInterval(() => {
-        setOtpTimer((prev) => {
+        setOtpTimer(prev => {
           if (prev === 1) {
             setCanResendOtp(true);
             clearInterval(interval);
@@ -380,7 +373,7 @@ export default function Dashboard() {
     }
   }, [transferStep, otpTimer]);
 
-  // Resend OTP Handler
+  // Resend OTP handler
   const handleResendOtp = async () => {
     setOtp('');
     setOtpError('');
@@ -395,19 +388,18 @@ export default function Dashboard() {
     }
   };
 
-  // Handle OTP Submit & Verify
+  // Verify OTP & perform transfer
   const handleOtpSubmit = async (e) => {
     e.preventDefault();
     if (!otp.match(/^\d{6}$/)) {
       setOtpError('Enter 6 digit OTP');
       return;
     }
-
     setOtpError('');
+
     try {
       const verifyResponse = await verifyOtp({ customerId: accountInfo.customerId, token: otp });
       alert(verifyResponse.message);
-      // Call transfer API
       await performTransfer();
     } catch (error) {
       setOtpError(error.message);
@@ -429,7 +421,7 @@ export default function Dashboard() {
       const response = await fetch('http://localhost:8084/bank/transaction', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(transferPayload)
+        body: JSON.stringify(transferPayload),
       });
 
       if (!response.ok) {
@@ -441,34 +433,38 @@ export default function Dashboard() {
         setTransferStep(3);
       }
     } catch (err) {
-      setTransactionResult({ success: false, message: err.message || 'Transfer failed due to network error' });
+      setTransactionResult({ success: false, message: err.message || 'Network error' });
     }
   };
 
-  // Account Status display helper
+  // Helper for Account Status Text
   const getAccountStatusText = () => {
     switch (accountStatus) {
-      case 'OPEN': return 'Account Active';
-      case 'HOLD': return 'Account Hold';
-      case 'CLOSED': return 'Account Closed';
-      default: return '';
+      case 'OPEN':
+        return 'Account Active';
+      case 'HOLD':
+        return 'Account Hold';
+      case 'CLOSED':
+        return 'Account Closed';
+      default:
+        return '';
     }
   };
 
-  // Initial data load
+  // Initial load effect
   useEffect(() => {
     const storedCustomerName = localStorage.getItem('customerName') || 'Guest';
     const storedAccountId = localStorage.getItem('accountId');
     setCustomerName(storedCustomerName);
     if (storedAccountId) {
       fetchAccountDetails(storedAccountId);
-      // Fetch transactions last 3 months by default
+      // Default fetch 3 months transaction
       const today = new Date();
       const threeMonthsAgo = new Date(today);
       threeMonthsAgo.setMonth(today.getMonth() - 3);
       fetchTransactions(storedAccountId, {
         fromDate: threeMonthsAgo.toISOString().split('T')[0],
-        tillDate: today.toISOString().split('T')[0]
+        tillDate: today.toISOString().split('T')[0],
       });
     }
   }, []);
@@ -490,10 +486,17 @@ export default function Dashboard() {
     fetchRates();
   }, []);
 
-  // Logout
+  // Logout handler
   const handleLogout = () => {
     localStorage.clear();
     navigate('/');
+  };
+
+  // Pagination helpers
+  const paginate = (number) => {
+    if (number > 0 && number <= totalPages) {
+      setCurrentPage(number);
+    }
   };
 
   return (
@@ -582,15 +585,17 @@ export default function Dashboard() {
                 tabIndex={0}
               >
                 <span
-                  className={`txn-arrow ${txn.transactionType === 'DEBIT' ? 'debit' : 'credit'
-                    }`}
+                  className={`txn-arrow ${
+                    txn.transactionType === 'DEBIT' ? 'debit' : 'credit'
+                  }`}
                 >
                   {txn.transactionType === 'DEBIT' ? '↓' : '↑'}
                 </span>
                 <span className="txn-merchant">{txn.messages}</span>
                 <span
-                  className={`txn-amount ${txn.transactionType === 'DEBIT' ? 'debit' : 'credit'
-                    }`}
+                  className={`txn-amount ${
+                    txn.transactionType === 'DEBIT' ? 'debit' : 'credit'
+                  }`}
                 >
                   {txn.transactionType === 'DEBIT' ? '-' : '+'}
                   {txn.amount.toFixed(2)}
@@ -604,21 +609,12 @@ export default function Dashboard() {
         </section>
 
         {/* Transfer Card */}
-        <section className="transfer-card" aria-label="Fund Transfer">
-            <div className="widget-title">Fund Transfer</div>
-            <form onClick={(e) => e.stopPropagation()} className="transfer-icon-wrapper">
-              <img
-                src={transferIcon}
-                className="cbg-tranferlogo"
-                alt="Transfer"
-                onClick={openTransferOverlay}
-                style={{ cursor: "pointer" }}
-                tabIndex={0}
-                role="button"
-                onKeyDown={(e) => e.key === "Enter" && openTransferOverlay()}
-              />
-            </form>
-          </section>
+        <section className="transfer-card" tabIndex={0} role="button" aria-label="Make a fund transfer" onClick={openTransferOverlay} onKeyDown={e => { if (e.key === 'Enter') openTransferOverlay(); }}>
+          <div className="widget-title">Fund Transfer</div>
+          <div className="transfer-icon-wrapper">
+            <img src={transferIcon} alt="Transfer Icon" width={64} height={64} />
+          </div>
+        </section>
 
         <section className="conversion-card" aria-label="Current Market Rates">
           <div className="market-rates-header">
@@ -631,7 +627,7 @@ export default function Dashboard() {
                     setMarketRates(rates);
                     setLastUpdate(getLastUpdateTime());
                   })
-                  .catch(() => { })
+                  .catch(() => {})
                   .finally(() => setLoadingRates(false));
               }}
               disabled={loadingRates}
@@ -853,8 +849,9 @@ export default function Dashboard() {
                         <td>{txn.transactionType === 'DEBIT' ? txn.toAccountId : txn.fromAccountId}</td>
                         <td>{txn.transactionType}</td>
                         <td
-                          className={`text-right ${txn.transactionType === 'DEBIT' ? 'amount-debit' : 'amount-credit'
-                            }`}
+                          className={`text-right ${
+                            txn.transactionType === 'DEBIT' ? 'amount-debit' : 'amount-credit'
+                          }`}
                         >
                           {txn.transactionType === 'DEBIT' ? '-' : ''}
                           {txn.amount.toFixed(2)}
@@ -913,44 +910,72 @@ export default function Dashboard() {
               <div className="loading-message">Loading...</div>
             ) : (
               <form onSubmit={handleProfileSubmit} noValidate>
-              <label htmlFor="firstName">First Name:</label>
-              <input type="text" id="firstName" name="firstName" value={profileData.firstName} onChange={handleProfileInputChange} placeholder="First Name" required />
-              {profileErrors.firstName && <div className="error-text" role="alert">{profileErrors.firstName}</div>}
+                <label htmlFor="title">Title</label>
+                <select id="title" name="title" value={profileData.title || ''} onChange={handleProfileInputChange} required>
+                  <option value="">Select Title</option>
+                  <option value="Mr">Mr</option>
+                  <option value="Mrs">Mrs</option>
+                  <option value="Ms">Ms</option>
+                  <option value="Dr">Dr</option>
+                </select>
+                {profileErrors.title && <div className="error-text">{profileErrors.title}</div>}
 
-              <label htmlFor="middleName">Middle Name:</label>
-              <input type="text" id="middleName" name="middleName" value={profileData.middleName} onChange={handleProfileInputChange} placeholder="Middle Name" />
-              {profileErrors.middleName && <div className="error-text" role="alert">{profileErrors.middleName}</div>}
+                <label htmlFor="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" value={profileData.firstName || ''} onChange={handleProfileInputChange} placeholder="First Name" required />
+                {profileErrors.firstName && <div className="error-text">{profileErrors.firstName}</div>}
 
-              <label htmlFor="lastName">Last Name:</label>
-              <input type="text" id="lastName" name="lastName" value={profileData.lastName} onChange={handleProfileInputChange} placeholder="Last Name" required />
-              {profileErrors.lastName && <div className="error-text" role="alert">{profileErrors.lastName}</div>}
+                <label htmlFor="middleName">Middle Name</label>
+                <input type="text" id="middleName" name="middleName" value={profileData.middleName || ''} onChange={handleProfileInputChange} placeholder="Middle Name" />
+                {profileErrors.middleName && <div className="error-text">{profileErrors.middleName}</div>}
 
-              <label htmlFor="dob">Date of Birth:</label>
-              <input type="date" id="dob" name="dob" value={profileData.dob} onChange={handleProfileInputChange} required max={new Date().toISOString().split("T")[0]} />
-              {profileErrors.dob && <div className="error-text" role="alert">{profileErrors.dob}</div>}
+                <label htmlFor="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" value={profileData.lastName || ''} onChange={handleProfileInputChange} placeholder="Last Name" required />
+                {profileErrors.lastName && <div className="error-text">{profileErrors.lastName}</div>}
 
-              <label htmlFor="mobile">Mobile:</label>
-              <input type="tel" id="mobile" name="mobile" value={profileData.mobile} onChange={handleProfileInputChange} placeholder="10 digit mobile number" pattern="\d{10}" inputMode="numeric" required />
-              {profileErrors.mobile && <div className="error-text" role="alert">{profileErrors.mobile}</div>}
+                <label htmlFor="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob" value={profileData.dob || ''} onChange={handleProfileInputChange} required max={new Date().toISOString().split('T')[0]} />
+                {profileErrors.dob && <div className="error-text">{profileErrors.dob}</div>}
 
-              <label htmlFor="email">Email:</label>
-              <input type="email" id="email" name="email" value={profileData.email} onChange={handleProfileInputChange} placeholder="Email address" required />
-              {profileErrors.email && <div className="error-text" role="alert">{profileErrors.email}</div>}
+                <label htmlFor="mobile">Mobile</label>
+                <input type="tel" id="mobile" name="mobile" value={profileData.mobile || ''} onChange={handleProfileInputChange} placeholder="10 digit mobile number" pattern="\d{10}" required />
+                {profileErrors.mobile && <div className="error-text">{profileErrors.mobile}</div>}
 
-              <label htmlFor="address">Address:</label>
-              <textarea id="address" name="address" value={profileData.address} onChange={handleProfileInputChange} placeholder="Address" rows="3" required />
-              {profileErrors.address && <div className="error-text" role="alert">{profileErrors.address}</div>}
+                <label htmlFor="email">Email</label>
+                <input type="email" id="email" name="email" value={profileData.email || ''} onChange={handleProfileInputChange} placeholder="Email address" required />
+                {profileErrors.email && <div className="error-text">{profileErrors.email}</div>}
 
-              <label htmlFor="aadharCardReadonly">Aadhar Card Number (read-only):</label>
-              <input id="aadharCardReadonly" type="text" value={profileData.aadharCard} readOnly />
+                <label htmlFor="address">Address</label>
+                <textarea id="address" name="address" value={profileData.address || ''} onChange={handleProfileInputChange} placeholder="Address" rows={3} required></textarea>
+                {profileErrors.address && <div className="error-text">{profileErrors.address}</div>}
 
-              <label htmlFor="panCardReadonly">PAN Card Number (read-only):</label>
-              <input id="panCardReadonly" type="text" value={profileData.panCard} readOnly />
+                <label htmlFor="aadharCard">Aadhar Card Number (Readonly)</label>
+                <input type="text" id="aadharCard" value={profileData.aadharCard || ''} readOnly className="readonly-input" />
 
-              <button type="submit" className="active-btn" ref={profileActiveButtonRef}>
-                Update Profile
-              </button>
-            </form>
+                <label htmlFor="panCard">PAN Card Number (Readonly)</label>
+                <input type="text" id="panCard" value={profileData.panCard || ''} readOnly className="readonly-input" />
+
+                <label htmlFor="nomineePresent">Nominee Present</label>
+                <select id="nomineePresent" name="nomineePresent" value={profileData.nomineePresent || ''} onChange={handleProfileInputChange}>
+                  <option value="">Select</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+
+                {profileData.nomineePresent === 'Yes' && (
+                  <>
+                    <label htmlFor="nomineeName">Nominee Name</label>
+                    <input type="text" id="nomineeName" name="nomineeName" value={profileData.nomineeName || ''} onChange={handleProfileInputChange} placeholder="Nominee Name" />
+
+                    <label htmlFor="nomineeRelation">Nominee Relation</label>
+                    <input type="text" id="nomineeRelation" name="nomineeRelation" value={profileData.nomineeRelation || ''} onChange={handleProfileInputChange} placeholder="Nominee Relation" />
+
+                    <label htmlFor="nomineeContact">Nominee Contact</label>
+                    <input type="tel" id="nomineeContact" name="nomineeContact" value={profileData.nomineeContact || ''} onChange={handleProfileInputChange} placeholder="10 digit mobile number" pattern="\d{10}" />
+                  </>
+                )}
+
+                <button type="submit" className="active-btn">Update Profile</button>
+              </form>
             )}
           </div>
         </div>
@@ -965,7 +990,6 @@ export default function Dashboard() {
             </button>
             <h3 id="transferTitle">Fund Transfer</h3>
 
-            {/* Step 1 - Transfer Details */}
             {transferStep === 1 && (
               <form onSubmit={handleTransferDetailsSubmit} noValidate>
                 <label htmlFor="toAccountId">Account Number (10 digits)</label>
@@ -1023,7 +1047,6 @@ export default function Dashboard() {
               </form>
             )}
 
-            {/* Step 2 - OTP Input */}
             {transferStep === 2 && (
               <form onSubmit={handleOtpSubmit} noValidate>
                 <p className="otp-message">OTP sent to your registered email.</p>
@@ -1059,7 +1082,6 @@ export default function Dashboard() {
               </form>
             )}
 
-            {/* Step 3 - Result */}
             {transferStep === 3 && transactionResult && (
               <div className="transaction-result">
                 <div className={`result-icon ${transactionResult.success ? 'success' : 'failed'}`}>
