@@ -79,6 +79,13 @@ export default function Dashboard() {
   const [transactionResult, setTransactionResult] = useState(null);
   const [loadingBalance, setLoadingBalance] = useState(false);
 
+  const [message, setMessage] = React.useState(null);
+
+  const showMessage = (text, isError = false) => {
+    setMessage({ text, isError });
+    setTimeout(() => setMessage(null), 3000);
+  };
+
   // Fetch Account Details
   const fetchAccountDetails = async (accountId) => {
     try {
@@ -481,6 +488,26 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-narrow">
+      {message && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 20,
+            left: "50%",
+            transform: "translateX(-50%)",
+            backgroundColor: message.isError ? "#e74c3c" : "#28a745",
+            color: "white",
+            padding: "12px 24px",
+            borderRadius: 8,
+            fontWeight: "bold",
+            zIndex: 99999,
+            minWidth: 240,
+            textAlign: "center",
+          }}
+        >
+          {message.text}
+        </div>
+      )}
       <header className="header-row">
         <h2>Overview</h2>
         <span className="welcome-msg">Welcome back, {customerName}!</span>
@@ -586,11 +613,37 @@ export default function Dashboard() {
         </section>
 
         {/* Transfer Card */}
-        <section className="transfer-card" tabIndex={0} role="button" aria-label="Make a fund transfer" onClick={openTransferOverlay} onKeyDown={e => { if (e.key === 'Enter') openTransferOverlay(); }}>
+        <section
+          className={`transfer-card ${(accountStatus === 'CLOSED' || accountStatus === 'HOLD') ? 'disabled' : ''}`}
+          tabIndex={0}
+          role="button"
+          aria-label="Make a fund transfer"
+          onClick={() => {
+            if (accountStatus === 'OPEN') {
+              openTransferOverlay();
+            } else {
+              showMessage(`Money transfer not allowed when Account is on ${accountStatus}`, true);
+            }
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter') {
+              if (accountStatus === 'OPEN') {
+                openTransferOverlay();
+              } else {
+                showMessage(`Money transfer not allowed when Account is on ${accountStatus}`, true);
+              }
+            }
+          }}
+        >
           <div className="widget-title">Fund Transfer</div>
           <div className="transfer-icon-wrapper">
             <img src={transferIcon} alt="Transfer Icon" width={64} height={64} />
           </div>
+          {(accountStatus === 'CLOSED' || accountStatus === 'HOLD') && (
+            <p style={{ color: 'red', fontWeight: 'bold', marginTop: '12px' }}>
+              Money transfer not allowed when Account is on {accountStatus}
+            </p>
+          )}
         </section>
 
         <section className="conversion-card" aria-label="Current Market Rates">

@@ -133,8 +133,8 @@ body {
 
 /* Account Status */
 .account-status {
-  margin-top: 8px;
-  font-size: 14px;
+  margin-top: 10px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -143,7 +143,7 @@ body {
 }
 
 .status-hold {
-  color: #ffc107;
+  color: #ff0000;
 }
 
 .status-closed {
@@ -952,4 +952,10 @@ form textarea:focus {
 .no-transactions {
   padding: 16px 10px;
   font-size: 0.96rem;
+}
+
+.transfer-card.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+  cursor: not-allowed;
 }
