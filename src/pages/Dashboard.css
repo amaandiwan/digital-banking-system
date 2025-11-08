@@ -115,29 +115,10 @@ body {
   z-index: 2;
 }
 
-/* Balance Header with Refresh Button */
-.balance-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 .cbg-title {
   color: var(--purple);
   font-size: 1.1rem;
   font-weight: bold;
-}
-
-.refresh-btn {
-  background: rgba(255,255,255,0.3);
-  border: 1px solid rgba(255,255,255,0.5);
-  border-radius: 5px;
-  padding: 4px 8px;
-  cursor: pointer;
-  color: #fff;
-  font-weight: 600;
-  font-size: 12px;
-  transition: all 0.2s ease;
 }
 
 .refresh-btn:disabled {
@@ -402,8 +383,19 @@ body {
   align-items: center;
   margin-bottom: 12px;
 }
+.balance-header {
+  display: flex;
+  margin-bottom: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
 
-.market-refresh-btn {
+/* If exactly two child divs */
+.balance-header > div:first-child {
+  margin-right: auto; /* push second div to right */
+}
+
+.market-refresh-btn, .refresh-btn {
   background: none;
   border: 1px solid #692483;
   border-radius: 5px;

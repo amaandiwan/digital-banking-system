@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { saveAs } from 'file-saver';
 
@@ -541,11 +541,13 @@ export default function Dashboard() {
                 Refresh
               </button>
             </div>
-            <div className="cbg-amount">{balance}</div>
+            <div className="cbg-subtitle">
+              <div className="cbg-amount">{balance}</div>
             <div
               className={`account-status status-${accountStatus.toLowerCase()}`}
             >
               {getAccountStatusText()}
+            </div>
             </div>
           </div>
         </section>
