@@ -5,7 +5,7 @@ import { saveAs } from 'file-saver';
 import { fetchMarketRates, getLastUpdateTime } from '../services/marketRateService';
 import { getCustomerById, updateCustomer } from '../services/customerService';
 import { getAccountById } from '../services/accountService';
-import { getTransactionsByAccountId } from '../services/transactionService';
+import { fetchTransactions, getTransactionsFromAccountId } from '../services/transactionService';
 import { requestOtp, verifyOtp } from '../services/verificationService';
 
 import './Dashboard.css';
@@ -48,7 +48,14 @@ export default function Dashboard() {
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+
+  // Pagination - insert near top of Dashboard component
+  const itemsPerPage = 10;
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentTransactions = filteredTransactions.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
+
 
   // Profile for update
   const [profileData, setProfileData] = useState({});
@@ -118,18 +125,6 @@ export default function Dashboard() {
     }
   };
 
-  // Fetch Transactions
-  const fetchTransactions = async (accountId, params = {}) => {
-    try {
-      const data = await getTransactionsByAccountId(accountId, params);
-      setTransactions(data.transactions);
-      setFilteredTransactions(data.transactions);
-      setCurrentPage(1);
-    } catch (error) {
-      alert('Failed to fetch transactions: ' + error.message);
-    }
-  };
-
   // Fetch Customer Profile and map pan and aadhar correctly
   const fetchCustomerProfile = async () => {
     const customerId = localStorage.getItem('customerId');
@@ -184,70 +179,56 @@ export default function Dashboard() {
     }
   };
 
-  // Transaction Filtering Logic
+  // Initial load: fetch account details and all transactions
   useEffect(() => {
-    const applyFilter = async () => {
-      const accountId = localStorage.getItem('accountId');
-      if (!accountId) return;
+    const accountId = localStorage.getItem('accountId');
+    const customerNameStored = localStorage.getItem('customerName') || 'Guest';
+    setCustomerName(customerNameStored);
+    if (!accountId) return;
+    fetchAccountDetails(accountId);
+    fetchInitialTransactions();
+  }, []);
 
-      if (filterType === 'predefined') {
-        await fetchTransactions(accountId, getPredefinedDateRange(predefinedDuration));
-      } else if (filterType === 'customDate' && customDate) {
-        await fetchTransactions(accountId, { forDate: customDate });
-      } else if (filterType === 'customDuration' && fromDate && toDate) {
-        await fetchTransactions(accountId, { fromDate, tillDate: toDate });
-      }
-    };
-
-    applyFilter();
-  }, [filterType, predefinedDuration, customDate, fromDate, toDate]);
-
-  const getPredefinedDateRange = (duration) => {
-    const today = new Date();
-    let fromDate = null;
-
-    switch (duration) {
-      case 'last7':
-        fromDate = new Date(today);
-        fromDate.setDate(today.getDate() - 7);
-        break;
-      case 'lastMonth':
-        fromDate = new Date(today);
-        fromDate.setMonth(today.getMonth() - 1);
-        break;
-      case 'last3':
-        fromDate = new Date(today);
-        fromDate.setMonth(today.getMonth() - 3);
-        break;
-      case 'last6':
-        fromDate = new Date(today);
-        fromDate.setMonth(today.getMonth() - 6);
-        break;
-      case 'last9':
-        fromDate = new Date(today);
-        fromDate.setMonth(today.getMonth() - 9);
-        break;
-      case 'last12':
-        fromDate = new Date(today);
-        fromDate.setFullYear(today.getFullYear() - 1);
-        break;
-      default:
-        fromDate = null;
-        break;
+  // Fetch all transactions for account on dashboard load/refresh
+  const fetchInitialTransactions = async () => {
+    const accountId = localStorage.getItem('accountId');
+    if (!accountId) return;
+    try {
+      const data = await getTransactionsFromAccountId(accountId);
+      setTransactions(data.transactions || []);
+      setFilteredTransactions(data.transactions || []);
+      setCurrentPage(1);
+    } catch (e) {
+      setTransactions([]);
+      setFilteredTransactions([]);
     }
-
-    if (!fromDate) return {};
-    return {
-      fromDate: fromDate.toISOString().split('T')[0],
-      tillDate: today.toISOString().split('T')[0],
-    };
   };
 
-  // Pagination logic
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentTransactions = filteredTransactions.slice(indexOfFirstItem, indexOfLastItem);
-  const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
+  // Transaction Filtering Logic
+  useEffect(() => {
+    const accountId = localStorage.getItem('accountId');
+    if (!accountId) return;
+
+    async function fetchData() {
+      try {
+        const data = await fetchTransactions(accountId, filterType, {
+          predefinedDuration,
+          customDate,
+          customFromDate: fromDate,
+          customToDate: toDate,
+        });
+        setTransactions(data.transactions || []);
+        setFilteredTransactions(data.transactions || []);
+        setCurrentPage(1);
+      } catch (e) {
+        setTransactions([]);
+        setFilteredTransactions([]);
+        // Optionally handle error visible to user here
+      }
+    }
+    fetchData();
+  }, [filterType, predefinedDuration, customDate, fromDate, toDate]);
+
 
   // Profile change handlers and validation
   const handleProfileInputChange = (e) => {
@@ -529,28 +510,28 @@ export default function Dashboard() {
           aria-label="Current Balance"
         >
           <div className="cbg-gradient"></div>
+          {/* Top-right Refresh button */}
+          <button
+            onClick={refreshBalance}
+            disabled={loadingBalance}
+            className="balance-refresh-btn"
+            title="Refresh balance"
+          >
+            Refresh
+          </button>
           <div className="card-details">
             <div className="balance-header">
               <div className="cbg-title">Current Balance</div>
-              <button
-                onClick={refreshBalance}
-                disabled={loadingBalance}
-                className="refresh-btn"
-                title="Refresh balance"
-              >
-                Refresh
-              </button>
             </div>
             <div className="cbg-subtitle">
               <div className="cbg-amount">{balance}</div>
-              <div
-                className={`account-status status-${accountStatus.toLowerCase()}`}
-              >
+              <div className={`account-status status-${accountStatus.toLowerCase()}`}>
                 {getAccountStatusText()}
               </div>
             </div>
           </div>
         </section>
+
 
         <section
           className="customer-detail-card"
@@ -567,45 +548,42 @@ export default function Dashboard() {
       </div>
 
       <div className="dashboard-mainrow">
-        <section
-          className="transactions-card"
-          tabIndex={0}
-          role="button"
-          onClick={openTransactionOverlay}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') openTransactionOverlay();
-          }}
-          aria-label="View transaction history"
-        >
-          <div className="widget-title">Transactions</div>
-          <div className="txn-list">
-  <div className="txn-mini-table-header">
-    <div>Date</div>
-    <div>Account No.</div>
-    <div>Amount</div>
-  </div>
-  {transactions.slice(0, 3).map((txn, idx) => (
-    <div key={idx} className="widget-listitem">
-      <div>{new Date(txn.initiatedTimestamp).toLocaleDateString()}</div>
-      <div className="txn-mini-account">
-        {txn.transactionDirection === 'DEBIT'
-          ? txn.toAccountId
-          : txn.fromAccountId}
-      </div>
-      <div className={
-        txn.transactionDirection === 'CREDIT'
-          ? 'txn-mini-amount-credit'
-          : 'txn-mini-amount-debit'
-      }>
-        {txn.transactionDirection === 'CREDIT'
-          ? `+${txn.amount.toFixed(2)}`
-          : `-${txn.amount.toFixed(2)}`}
-      </div>
-    </div>
-  ))}
-</div>
-
-
+        {/* Transaction card with right-aligned refresh */}
+        <section className="transactions-card">
+          <div className="widget-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>Transactions</span>
+            <button className="txn-refresh-btn" onClick={fetchInitialTransactions} title="Refresh transactions">Refresh</button>
+          </div>
+          <div className="txn-list" tabIndex={0}
+            role="button"
+            onClick={openTransactionOverlay}
+            onKeyDown={e => { if (e.key === 'Enter') openTransactionOverlay(); }}
+            aria-label="View transaction history">
+            <div className="txn-mini-table-header">
+              <div>Date</div>
+              <div>Account No.</div>
+              <div>Amount</div>
+            </div>
+            {transactions.slice(0, 3).map((txn, idx) => (
+              <div key={idx} className="widget-listitem">
+                <div>{new Date(txn.initiatedTimestamp).toLocaleDateString()}</div>
+                <div className="txn-mini-account">
+                  {txn.transactionDirection === 'DEBIT'
+                    ? txn.toAccountId
+                    : txn.fromAccountId}
+                </div>
+                <div className={
+                  txn.transactionDirection === 'CREDIT'
+                    ? 'txn-mini-amount-credit'
+                    : 'txn-mini-amount-debit'
+                }>
+                  {txn.transactionDirection === 'CREDIT'
+                    ? `+${txn.amount.toFixed(2)}`
+                    : `-${txn.amount.toFixed(2)}`}
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Transfer Card */}
@@ -721,47 +699,19 @@ export default function Dashboard() {
                 </label>
               </div>
 
+              {/* Predefined Duration */}
               {filterType === 'predefined' && (
                 <div className="predefined-buttons">
-                  <button
-                    className={predefinedDuration === 'last7' ? 'active-btn-small' : 'inactive-btn-small'}
-                    onClick={() => setPredefinedDuration('last7')}
-                  >
-                    Last 7 Days
-                  </button>
-                  <button
-                    className={predefinedDuration === 'lastMonth' ? 'active-btn-small' : 'inactive-btn-small'}
-                    onClick={() => setPredefinedDuration('lastMonth')}
-                  >
-                    Last Month
-                  </button>
-                  <button
-                    className={predefinedDuration === 'last3' ? 'active-btn-small' : 'inactive-btn-small'}
-                    onClick={() => setPredefinedDuration('last3')}
-                  >
-                    Last 3 Months
-                  </button>
-                  <button
-                    className={predefinedDuration === 'last6' ? 'active-btn-small' : 'inactive-btn-small'}
-                    onClick={() => setPredefinedDuration('last6')}
-                  >
-                    Last 6 Months
-                  </button>
-                  <button
-                    className={predefinedDuration === 'last9' ? 'active-btn-small' : 'inactive-btn-small'}
-                    onClick={() => setPredefinedDuration('last9')}
-                  >
-                    Last 9 Months
-                  </button>
-                  <button
-                    className={predefinedDuration === 'last12' ? 'active-btn-small' : 'inactive-btn-small'}
-                    onClick={() => setPredefinedDuration('last12')}
-                  >
-                    Last 12 Months
-                  </button>
+                  <button className={predefinedDuration === 'last7' ? 'active-btn-small' : 'inactive-btn-small'} onClick={() => setPredefinedDuration('last7')}>Last 7 Days</button>
+                  <button className={predefinedDuration === 'lastMonth' ? 'active-btn-small' : 'inactive-btn-small'} onClick={() => setPredefinedDuration('lastMonth')}>Last Month</button>
+                  <button className={predefinedDuration === 'last3' ? 'active-btn-small' : 'inactive-btn-small'} onClick={() => setPredefinedDuration('last3')}>Last 3 Months</button>
+                  <button className={predefinedDuration === 'last6' ? 'active-btn-small' : 'inactive-btn-small'} onClick={() => setPredefinedDuration('last6')}>Last 6 Months</button>
+                  <button className={predefinedDuration === 'last9' ? 'active-btn-small' : 'inactive-btn-small'} onClick={() => setPredefinedDuration('last9')}>Last 9 Months</button>
+                  <button className={predefinedDuration === 'last12' ? 'active-btn-small' : 'inactive-btn-small'} onClick={() => setPredefinedDuration('last12')}>Last 12 Months</button>
                 </div>
               )}
 
+              {/* Custom Date */}
               {filterType === 'customDate' && (
                 <div className="custom-date-filter">
                   <label htmlFor="customDate">Select Date</label>
@@ -771,11 +721,12 @@ export default function Dashboard() {
                     className="date-input"
                     value={customDate}
                     max={new Date().toISOString().split('T')[0]}
-                    onChange={(e) => setCustomDate(e.target.value)}
+                    onChange={e => setCustomDate(e.target.value)}
                   />
                 </div>
               )}
 
+              {/* Custom Duration */}
               {filterType === 'customDuration' && (
                 <div className="custom-duration-filter">
                   <div className="date-field">
@@ -786,7 +737,7 @@ export default function Dashboard() {
                       className="date-input"
                       value={fromDate}
                       max={new Date().toISOString().split('T')[0]}
-                      onChange={(e) => setFromDate(e.target.value)}
+                      onChange={e => setFromDate(e.target.value)}
                     />
                   </div>
                   <div className="date-field">
@@ -797,7 +748,7 @@ export default function Dashboard() {
                       className="date-input"
                       value={toDate}
                       max={new Date().toISOString().split('T')[0]}
-                      onChange={(e) => setToDate(e.target.value)}
+                      onChange={e => setToDate(e.target.value)}
                     />
                   </div>
                 </div>
@@ -805,21 +756,19 @@ export default function Dashboard() {
             </div>
 
             <div className="transaction-summary">
-              <p>
-                <strong>Total Transactions:</strong> {filteredTransactions.length}
-              </p>
+              <p><strong>Total Transactions:</strong> {filteredTransactions.length}</p>
               <button className="active-btn-small" onClick={() => {
                 if (!filteredTransactions.length) {
                   alert('No transactions to export.');
                   return;
                 }
-                const headers = ['Date Time', 'Transaction ID', 'Account Number', 'Type', 'Amount'];
+                const headers = ['Date Time', 'Account Number', 'TxnId', 'Type', 'Amount'];
                 const rows = filteredTransactions.map((t) => [
                   new Date(t.initiatedTimestamp).toLocaleString(),
+                  t.transactionDirection === 'DEBIT' ? t.toAccountId : t.fromAccountId,
                   t.transactionId,
-                  t.transactionType === 'DEBIT' ? t.toAccountId : t.fromAccountId,
-                  t.transactionType,
-                  t.amount.toFixed(2)
+                  t.transactionDirection,
+                  (t.transactionDirection === 'DEBIT' ? '-' : '+') + t.amount.toFixed(2)
                 ]);
                 const csvContent = [headers, ...rows].map(e => e.join(',')).join('\n');
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -834,40 +783,70 @@ export default function Dashboard() {
                 <thead>
                   <tr>
                     <th>Date Time</th>
-                    <th>Transaction ID</th>
-                    <th>Account Number</th>
+                    <th>Account No</th>
+                    <th>TxnId</th>
                     <th>Type</th>
                     <th className="text-right">Amount</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {currentTransactions.length ? (
-                    currentTransactions.map((txn, idx) => (
-                      <tr key={idx}>
-                        <td>{new Date(txn.initiatedTimestamp).toLocaleString()}</td>
-                        <td>{txn.transactionId}</td>
-                        <td>{txn.transactionType === 'DEBIT' ? txn.toAccountId : txn.fromAccountId}</td>
-                        <td>{txn.transactionType}</td>
-                        <td
-                          className={`text-right ${txn.transactionType === 'DEBIT' ? 'amount-debit' : 'amount-credit'
-                            }`}
-                        >
-                          {txn.transactionType === 'DEBIT' ? '-' : ''}
-                          {txn.amount.toFixed(2)}
-                        </td>
-                      </tr>
-                    ))
+                    currentTransactions.map((txn, idx) => {
+                      // Payment status logic
+                      let amountCell;
+                      if (txn.paymentStatus === 'PAYMENT_COMPLETED') {
+                        amountCell = (
+                          <span className={`text-right ${txn.transactionDirection === 'DEBIT' ? 'amount-debit' : 'amount-credit'}`}>
+                            {txn.transactionDirection === 'DEBIT' ? '-' : '+'}{txn.amount.toFixed(2)}
+                          </span>
+                        );
+                      } else if (txn.paymentStatus === 'PAYMENT_FAILED') {
+                        amountCell = (
+                          <span className="amount-failed text-right">
+                            +{txn.amount.toFixed(2)} / -{txn.amount.toFixed(2)}
+                          </span>
+                        );
+                      } else {
+                        amountCell = (
+                          <span className="amount-failed text-right">
+                            {txn.amount.toFixed(2)}
+                          </span>
+                        );
+                      }
+
+                      // Status cell
+                      let statusCell;
+                      if (txn.paymentStatus === 'PAYMENT_COMPLETED') {
+                        statusCell = <span style={{ color: '#27ae60', fontWeight: 600 }}>Completed</span>;
+                      } else if (txn.paymentStatus === 'PAYMENT_FAILED') {
+                        statusCell = <span style={{ color: '#e45858', fontWeight: 600 }}>Failed</span>;
+                      } else {
+                        statusCell = <span style={{ color: '#aaa', fontWeight: 600 }}>Unknown</span>;
+                      }
+
+                      return (
+                        <tr key={idx}>
+                          <td>{new Date(txn.initiatedTimestamp).toLocaleString()}</td>
+                          <td>{txn.transactionDirection === 'DEBIT' ? txn.toAccountId : txn.fromAccountId}</td>
+                          <td>{txn.transactionId}</td>
+                          <td>{txn.transactionDirection}</td>
+                          <td>{amountCell}</td>
+                          <td>{statusCell}</td>
+                        </tr>
+                      );
+                    })
                   ) : (
                     <tr>
-                      <td colSpan={5} className="no-transactions">
-                        No transactions found.
-                      </td>
+                      <td colSpan={6} className="no-transactions">No transactions found.</td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
 
+
+            {/* Pagination */}
             <div className="pagination" role="navigation" aria-label="Pagination">
               <button
                 className="pagination-btn"

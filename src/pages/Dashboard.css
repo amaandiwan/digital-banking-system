@@ -115,12 +115,6 @@ body {
   z-index: 2;
 }
 
-.cbg-title {
-  color: var(--purple);
-  font-size: 1.1rem;
-  font-weight: bold;
-}
-
 .refresh-btn:disabled {
   cursor: not-allowed;
   opacity: 0.6;
@@ -266,6 +260,90 @@ body {
   cursor: pointer;
 }
 
+/* Transaction List */
+.transaction-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+  background: white;
+  border-radius: 13px;
+  box-shadow: 0 2px 16px 0 rgba(130,106,251,0.07), 0 0.5px 2px 0 rgba(0,0,0,.03);
+  padding: 16px 14px 14px 14px;
+}
+
+.transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 1.07rem;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.transaction-table th,
+.transaction-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.transaction-table th {
+  background: #f6f1ff;
+  color: #3f277c;
+  font-weight: 700;
+  font-size: 1.08rem;
+  border-bottom: 2px solid #d4c8e8;
+  letter-spacing: 0.01em;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.transaction-table tbody tr:nth-child(even) {
+  background: #faf7ff;
+}
+
+.transaction-table tbody tr:hover {
+  background-color: #f2f0fd;
+  transition: background 0.12s;
+}
+
+.amount-credit {
+  color: #23b769;
+  font-weight: bold;
+}
+
+.amount-debit {
+  color: #d43c3c;
+  font-weight: bold;
+}
+
+.transaction-table .text-right {
+  text-align: right;
+}
+
+.no-transactions {
+  text-align: center;
+  padding: 34px 10px;
+  color: #b8b6c5;
+  font-size: 1.12rem;
+  background: none;
+  border: none;
+}
+
+/* Responsive: make it scroll if table is wide */
+@media (max-width: 900px) {
+  .transaction-table th,
+  .transaction-table td {
+    padding: 7px 9px;
+    font-size: 0.97rem;
+  }
+  .transaction-table-wrapper {
+    padding: 10px 3px 6px 3px;
+  }
+}
+
 .widget-title {
   font-weight: bold;
   font-size: 1.08rem;
@@ -315,6 +393,11 @@ body {
   border-bottom: 1px solid #ececec;
   background: none;
   font-size: 1.07rem;
+}
+
+.amount-failed {
+  color: #bf971d;
+  font-weight: 500;
 }
 
 .widget-listitem {
@@ -409,6 +492,33 @@ body {
   color: #957bcb;
 }
 
+/* balance conversion card */
+.balance-refresh-btn{
+  position: absolute;
+  top: 18px;
+  right: 28px;
+  z-index: 3; /* Above gradient */
+  margin: 0;
+  background: none;
+  border: 1px solid #692483;
+  border-radius: 5px;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: #692483;
+  font-weight: 600;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.balance-refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.balance-refresh-btn:hover:not(:disabled) {
+  background: rgba(105, 36, 131, 0.1);
+}
+
 /* Market Rates */
 .market-rates-header {
   display: flex;
@@ -416,19 +526,8 @@ body {
   align-items: center;
   margin-bottom: 12px;
 }
-.balance-header {
-  display: flex;
-  margin-bottom: 12px;
-  justify-content: space-between;
-  align-items: center;
-}
 
-/* If exactly two child divs */
-.balance-header > div:first-child {
-  margin-right: auto; /* push second div to right */
-}
-
-.market-refresh-btn, .refresh-btn {
+.market-refresh-btn {
   background: none;
   border: 1px solid #692483;
   border-radius: 5px;
