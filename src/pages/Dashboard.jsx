@@ -777,73 +777,79 @@ export default function Dashboard() {
               </button>
             </div>
 
-            <div className="transaction-table-wrapper" role="table" aria-label="Transaction history table">
+            {/* Transaction Table */}
+            <div className="transaction-table-wrapper" role="table" aria-label="Transaction history">
               <table className="transaction-table">
                 <thead>
                   <tr>
                     <th>Date Time</th>
-                    <th>Account No</th>
-                    <th>TxnId</th>
+                    <th>Account No.</th>
+                    <th>Txn ID</th>
                     <th>Type</th>
                     <th className="text-right">Amount</th>
                     <th>Status</th>
+                    <th>Failed Reason</th>
+                    <th>Message</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {currentTransactions.length ? (
-                    currentTransactions.map((txn, idx) => {
-                      // Payment status logic
-                      let amountCell;
-                      if (txn.paymentStatus === 'PAYMENT_COMPLETED') {
-                        amountCell = (
-                          <span className={`text-right ${txn.transactionDirection === 'DEBIT' ? 'amount-debit' : 'amount-credit'}`}>
-                            {txn.transactionDirection === 'DEBIT' ? '-' : '+'}{txn.amount.toFixed(2)}
-                          </span>
-                        );
-                      } else if (txn.paymentStatus === 'PAYMENT_FAILED') {
-                        amountCell = (
-                          <span className="amount-failed text-right">
-                            +{txn.amount.toFixed(2)} / -{txn.amount.toFixed(2)}
-                          </span>
-                        );
-                      } else {
-                        amountCell = (
-                          <span className="amount-failed text-right">
-                            {txn.amount.toFixed(2)}
-                          </span>
-                        );
-                      }
-
-                      // Status cell
-                      let statusCell;
-                      if (txn.paymentStatus === 'PAYMENT_COMPLETED') {
-                        statusCell = <span style={{ color: '#27ae60', fontWeight: 600 }}>Completed</span>;
-                      } else if (txn.paymentStatus === 'PAYMENT_FAILED') {
-                        statusCell = <span style={{ color: '#e45858', fontWeight: 600 }}>Failed</span>;
-                      } else {
-                        statusCell = <span style={{ color: '#aaa', fontWeight: 600 }}>Unknown</span>;
-                      }
-
-                      return (
-                        <tr key={idx}>
-                          <td>{new Date(txn.initiatedTimestamp).toLocaleString()}</td>
-                          <td>{txn.transactionDirection === 'DEBIT' ? txn.toAccountId : txn.fromAccountId}</td>
-                          <td>{txn.transactionId}</td>
-                          <td>{txn.transactionDirection}</td>
-                          <td>{amountCell}</td>
-                          <td>{statusCell}</td>
-                        </tr>
+                  {currentTransactions.length ? currentTransactions.map((txn, idx) => {
+                    let amountCell;
+                    if (txn.paymentStatus === "PAYMENT_COMPLETED") {
+                      amountCell = (
+                        <span className={`text-right ${txn.transactionDirection === "DEBIT" ? "amount-debit" : "amount-credit"}`}>
+                          {txn.transactionDirection === "DEBIT" ? "-" : ""}
+                          {txn.amount.toFixed(2)}
+                        </span>
                       );
-                    })
-                  ) : (
+                    } else if (txn.paymentStatus === "PAYMENT_FAILED") {
+                      amountCell = (
+                        <span className="amount-failed text-right">
+                          {"+-"}
+                          {txn.amount.toFixed(2)}
+                        </span>
+                      );
+                    } else {
+                      amountCell = (
+                        <span className="amount-failed text-right">
+                          {txn.transactionDirection === "DEBIT" ? "-" : ""}
+                          {txn.amount.toFixed(2)}
+                        </span>
+                      );
+                    }
+
+                    let statusCell;
+                    if (txn.paymentStatus === "PAYMENT_COMPLETED") {
+                      statusCell = <span style={{ color: "#27ae60", fontWeight: "600" }}>Completed</span>;
+                    } else if (txn.paymentStatus === "PAYMENT_FAILED") {
+                      statusCell = <span style={{ color: "#e45858", fontWeight: "600" }}>Failed</span>;
+                    } else {
+                      statusCell = <span style={{ color: "aaa", fontWeight: "600" }}>Unknown</span>;
+                    }
+
+                    return (
+                      <tr key={idx}>
+                        <td>{new Date(txn.initiatedTimestamp).toLocaleString()}</td>
+                        <td>{txn.transactionDirection === "DEBIT" ? txn.toAccountId : txn.fromAccountId}</td>
+                        <td>{txn.transactionId}</td>
+                        <td>{txn.transactionDirection}</td>
+                        <td>{amountCell}</td>
+                        <td>{statusCell}</td>
+                        <td>{txn.paymentStatus === "PAYMENT_FAILED" ? txn.failedReason : ""}</td>
+                        <td>{txn.message || ""}</td>
+                      </tr>
+                    );
+                  }) : (
                     <tr>
-                      <td colSpan={6} className="no-transactions">No transactions found.</td>
+                      <td colSpan={8} className="no-transactions">
+                        No transactions found.
+                      </td>
                     </tr>
                   )}
                 </tbody>
+
               </table>
             </div>
-
 
             {/* Pagination */}
             <div className="pagination" role="navigation" aria-label="Pagination">
