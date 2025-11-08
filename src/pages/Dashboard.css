@@ -296,33 +296,66 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: 16px;
 }
 
-.txn-arrow {
-  font-size: 1.2rem;
+.txn-mini-table-header,
+.widget-listitem {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 1fr;
+  align-items: center;
+  padding: 0 0 4px 0;
+  font-size: 1.04rem;
 }
 
-.txn-arrow.debit,
-.txn-amount.debit {
-  color: #d93c3c;
+.txn-mini-table-header {
+  color: #34276D;
   font-weight: bold;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #ececec;
+  background: none;
+  font-size: 1.07rem;
 }
 
-.txn-arrow.credit,
-.txn-amount.credit {
-  color: #50b851;
+.widget-listitem {
+  background: none;
+  border-radius: 0;
+  color: #363356;
+  font-weight: 500;
+  font-size: 1.03rem;
+}
+
+.widget-listitem .txn-mini-account {
+  font-family: inherit;
+  font-size: 1rem;
+  color: #615a87;
+  word-break: break-all;
+}
+
+.widget-listitem .txn-mini-amount-credit {
+  color: #28a745;
   font-weight: bold;
+  text-align: right;
 }
 
-.txn-merchant {
-  min-width: 110px;
-  font-weight: 600;
+.widget-listitem .txn-mini-amount-debit {
+  color: #dc3545;
+  font-weight: bold;
+  text-align: right;
 }
 
-.txn-date {
-  font-size: 0.98rem;
-  color: #a4a4a4;
-  margin-left: 8px;
+.widget-listitem > div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .txn-mini-table-header,
+  .widget-listitem {
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 0.98rem;
+  }
 }
 
 /* Transfer Card */

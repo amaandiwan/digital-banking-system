@@ -543,11 +543,11 @@ export default function Dashboard() {
             </div>
             <div className="cbg-subtitle">
               <div className="cbg-amount">{balance}</div>
-            <div
-              className={`account-status status-${accountStatus.toLowerCase()}`}
-            >
-              {getAccountStatusText()}
-            </div>
+              <div
+                className={`account-status status-${accountStatus.toLowerCase()}`}
+              >
+                {getAccountStatusText()}
+              </div>
             </div>
           </div>
         </section>
@@ -578,36 +578,34 @@ export default function Dashboard() {
           aria-label="View transaction history"
         >
           <div className="widget-title">Transactions</div>
-          <div className="txn-list" role="list">
-            {transactions.slice(0, 4).map((txn, idx) => (
-              <div
-                key={idx}
-                className="widget-listitem"
-                role="listitem"
-                tabIndex={0}
-              >
-                <span
-                  className={`txn-arrow ${
-                    txn.transactionType === 'DEBIT' ? 'debit' : 'credit'
-                  }`}
-                >
-                  {txn.transactionType === 'DEBIT' ? '↓' : '↑'}
-                </span>
-                <span className="txn-merchant">{txn.messages}</span>
-                <span
-                  className={`txn-amount ${
-                    txn.transactionType === 'DEBIT' ? 'debit' : 'credit'
-                  }`}
-                >
-                  {txn.transactionType === 'DEBIT' ? '-' : '+'}
-                  {txn.amount.toFixed(2)}
-                </span>
-                <span className="txn-date">
-                  {new Date(txn.initiatedTimestamp).toLocaleDateString()}
-                </span>
-              </div>
-            ))}
-          </div>
+          <div className="txn-list">
+  <div className="txn-mini-table-header">
+    <div>Date</div>
+    <div>Account No.</div>
+    <div>Amount</div>
+  </div>
+  {transactions.slice(0, 3).map((txn, idx) => (
+    <div key={idx} className="widget-listitem">
+      <div>{new Date(txn.initiatedTimestamp).toLocaleDateString()}</div>
+      <div className="txn-mini-account">
+        {txn.transactionDirection === 'DEBIT'
+          ? txn.toAccountId
+          : txn.fromAccountId}
+      </div>
+      <div className={
+        txn.transactionDirection === 'CREDIT'
+          ? 'txn-mini-amount-credit'
+          : 'txn-mini-amount-debit'
+      }>
+        {txn.transactionDirection === 'CREDIT'
+          ? `+${txn.amount.toFixed(2)}`
+          : `-${txn.amount.toFixed(2)}`}
+      </div>
+    </div>
+  ))}
+</div>
+
+
         </section>
 
         {/* Transfer Card */}
@@ -629,7 +627,7 @@ export default function Dashboard() {
                     setMarketRates(rates);
                     setLastUpdate(getLastUpdateTime());
                   })
-                  .catch(() => {})
+                  .catch(() => { })
                   .finally(() => setLoadingRates(false));
               }}
               disabled={loadingRates}
@@ -851,9 +849,8 @@ export default function Dashboard() {
                         <td>{txn.transactionType === 'DEBIT' ? txn.toAccountId : txn.fromAccountId}</td>
                         <td>{txn.transactionType}</td>
                         <td
-                          className={`text-right ${
-                            txn.transactionType === 'DEBIT' ? 'amount-debit' : 'amount-credit'
-                          }`}
+                          className={`text-right ${txn.transactionType === 'DEBIT' ? 'amount-debit' : 'amount-credit'
+                            }`}
                         >
                           {txn.transactionType === 'DEBIT' ? '-' : ''}
                           {txn.amount.toFixed(2)}
