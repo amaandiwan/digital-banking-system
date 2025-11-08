@@ -523,7 +523,7 @@ export default function Dashboard() {
               <div className="cbg-title">Current Balance</div>
             </div>
             <div className="cbg-subtitle">
-              <div className="cbg-amount">{balance}</div>
+              <div className="cbg-amount">{"\u20B9"} {balance}</div>
               <div className={`account-status status-${accountStatus.toLowerCase()}`}>
                 {getAccountStatusText()}
               </div>
@@ -617,7 +617,7 @@ export default function Dashboard() {
           <div className="market-rates-list">
             {Object.entries(marketRates).map(([key, value]) => (
               <div key={key} className="market-rate-item">
-                <strong>{key}</strong>: {value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                <strong>{key}</strong>: {"\u20B9"} {value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             ))}
           </div>
